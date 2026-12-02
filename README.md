@@ -52,6 +52,7 @@ An unrecognised status still reports `unknown` rather than a wrong one, logging 
   confirmation, the tracking page or the missed-delivery card — no account
   needed
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -66,6 +67,7 @@ Or click the button below to open it directly in the Marketplace:
 ### Manual
 
 Copy `custom_components/nova_post` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
