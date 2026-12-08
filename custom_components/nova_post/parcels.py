@@ -77,12 +77,14 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "9": ParcelStatus.DELIVERED,  # Closed
     "10": ParcelStatus.DELIVERED,  # Closed, money transfer sent to sender
     "11": ParcelStatus.DELIVERED,  # Closed, sender received the money transfer
+    "12": ParcelStatus.IN_TRANSIT,  # Nova Post is putting the shipment together
     "13": ParcelStatus.IN_TRANSIT,  # Arrival at transit sorting centre
     "16": ParcelStatus.IN_TRANSIT,  # Departure from transit sorting centre
     "17": ParcelStatus.IN_TRANSIT,  # Transit-warehouse arrival (carrier: unused)
     "19": ParcelStatus.IN_TRANSIT,  # Transit-warehouse departure (carrier: unused)
     "30": ParcelStatus.IN_TRANSIT,  # Arrived at customs terminal
     "31": ParcelStatus.IN_TRANSIT,  # Departed from customs terminal
+    "41": ParcelStatus.IN_TRANSIT,  # In the sender's city
     "99": ParcelStatus.PROBLEM,  # Delivery to Postomat impossible
     "101": ParcelStatus.OUT_FOR_DELIVERY,  # Uploaded to the courier
     "102": ParcelStatus.RETURNING,  # Returns (sender ordered a return)

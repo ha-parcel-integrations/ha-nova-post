@@ -63,6 +63,8 @@ from .payloads import (
         ("9", ParcelStatus.DELIVERED),
         ("10", ParcelStatus.DELIVERED),
         ("11", ParcelStatus.DELIVERED),
+        ("12", ParcelStatus.IN_TRANSIT),
+        ("41", ParcelStatus.IN_TRANSIT),
         ("101", ParcelStatus.OUT_FOR_DELIVERY),
         ("102", ParcelStatus.RETURNING),
         ("106", ParcelStatus.DELIVERED),
