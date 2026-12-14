@@ -113,7 +113,7 @@ def test_parse_iso_handles_z_naive_and_garbage():
 
 
 # ---------------------------------------------------------------------------
-# check_payload_shape — pre-1.0 self-reporting
+# check_payload_shape — self-reporting
 # ---------------------------------------------------------------------------
 
 

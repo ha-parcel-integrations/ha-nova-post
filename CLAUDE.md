@@ -18,7 +18,7 @@ you act in one of these areas:
 |---|---|
 | touch entities, sensors, config/options flow, coordinator, diagnostics, translations | *Home Assistant developer docs* (its table points on to the canonical HA page — don't rely on memory) |
 | add/rename a parcel field, a `ParcelStatus`, or a bus event; change the sort/first-refresh; touch unmapped-status logging | *Parcel contract* — exact key set, units, sort, events + suppression; `test_parcels.py::test_normalize_publishes_exactly_the_canonical_keys` guards the key set |
-| ship anything while below 1.0.0 (unconfirmed data) | *Pre-1.0 releases* — one-shot WARNINGs for every guessed shape/code |
+| ship anything that rests on unconfirmed data | *Unconfirmed data* — one-shot WARNINGs for every guessed shape/code |
 | consider "fixing" a lint/pattern the skill flags (poll interval, inline client, sync requests) | *Deliberate skill divergences* — likely intentional, don't re-flag |
 | commit, bump, tag, release, or write release notes; add a feature without a test | *Workflow / Commits / Versioning / Testing* |
 
@@ -124,7 +124,7 @@ old surface lacked. This section is the HA-side decisions and what changed.
   (`CONF_INCLUDE_HISTORY`, off by default), mirroring every other suite
   carrier's convention — including this one costing no extra request, unlike
   carriers where history needs a second call.
-- **Pre-1.0 self-reporting covers only what is still a guess**, and warns once: an unrecognised status `code`
+- **Self-reporting covers only what is still a guess**, and warns once: an unrecognised status `code`
   (`_warn_unmapped_status`), an unknown top-level key
   (`_warn_schema_drift`/`check_payload_shape`, keyed off the presence of a
   `tracking` key rather than the old `StatusCode` key to tell a real response

@@ -186,7 +186,7 @@ def parse_iso(value: str | None) -> datetime | None:
 
 
 # ---------------------------------------------------------------------------
-# Pre-1.0 self-reporting (see .github/CONVENTIONS.md § Pre-1.0 releases)
+# Self-reporting (see .github/CONVENTIONS.md § Unconfirmed data)
 # ---------------------------------------------------------------------------
 
 # The full top-level key inventory of a real captured response (TTN 12348).
