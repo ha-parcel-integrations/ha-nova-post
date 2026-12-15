@@ -156,8 +156,7 @@ def map_parcel_status(code: str | None) -> ParcelStatus:
     ``None`` (no scan yet, or a not-yet-fetched placeholder) reports
     ``unknown`` silently; an unrecognised code reports ``unknown`` with a
     one-shot warning. Map on the numeric ``code`` only — never on
-    ``event_name``, the human-readable text paired with it, the same trap as
-    SunYou's ``toLanguage``-localised event text.
+    ``event_name``, the human-readable text paired with it, which is localised.
     """
     if not code:
         return ParcelStatus.UNKNOWN

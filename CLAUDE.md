@@ -73,8 +73,7 @@ old surface lacked. This section is the HA-side decisions and what changed.
 - **The 57-code status map (`_STATUS_MAP` in `parcels.py`) replaced the old
   12-code seed wholesale**, sourced from Nova Post's own published table —
   the same numeric `code` space `tracking[].code` uses. Map on `code` only,
-  never `event_name` (server-rendered, localised text — the same trap as
-  SunYou's `toLanguage`). The trap that matters most survives from the old
+  never `event_name` (server-rendered, localised text). The trap that matters most survives from the old
   map: codes `7`/`8` ("arrived at branch/locker") are `at_pickup_point`, not
   `delivered` — the carrier's own word for handed-over is "Received"
   (`9`/`10`/`11`/`106`).
@@ -133,8 +132,7 @@ old surface lacked. This section is the HA-side decisions and what changed.
 - **Diagnostics redaction (`diagnostics.py`'s `TO_REDACT`) was rewritten, not
   extended** — none of the old field names (`Number`, `WarehouseRecipient`,
   `CitySender`, …) exist on this surface. `sender`/`recipient` are redacted as
-  **whole blocks** (mirrors `ha-dynalogic`'s `Addressee`/`ContactInformation`
-  convention) because this surface carries something the old one never did:
+  **whole blocks** because this surface carries something the old one never did:
   GPS coordinates per party and per tracking hop. Location-shaped leaves
   inside `tracking[]` (`settlement_name`, `division_name`,
   `settlement_external_id`, `post_code`, `division_coordinates`) are redacted

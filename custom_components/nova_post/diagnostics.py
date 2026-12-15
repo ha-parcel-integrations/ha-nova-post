@@ -25,8 +25,7 @@ from . import NovaPostConfigEntry
 # (``division_coordinates``) and per party (``latitude``/``longitude`` inside
 # ``sender``/``recipient``). That is narrower than any address the old surface
 # ever redacted, so ``sender``/``recipient`` are redacted as **whole blocks**
-# (mirrors ha-dynalogic's ``Addressee``/``ContactInformation`` convention —
-# the leaves we do not know the names of are exactly the ones a per-leaf list
+# (the leaves we do not know the names of are exactly the ones a per-leaf list
 # would miss), and every location-shaped leaf inside ``tracking[]`` is
 # redacted individually: ``settlement_name``, ``division_name``,
 # ``settlement_external_id``, ``post_code`` and ``division_coordinates``.
