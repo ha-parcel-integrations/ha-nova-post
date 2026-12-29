@@ -354,7 +354,7 @@ def _dimensions(parcels: Any) -> dict | None:
     (``length: 24, width: 17, height: 2`` against ``total_weight: 0.36``).
     Only the first ``parcels[]`` entry is read — a multi-parcel shipment's
     later entries are not aggregated, a deliberate scope decision (see
-    CLAUDE.md) rather than a research finding.
+    AGENTS.md) rather than a research finding.
     """
     if not isinstance(parcels, list) or not parcels or not isinstance(parcels[0], dict):
         return None
@@ -483,7 +483,7 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
     cross-carrier dashboards depend on it. A key Nova Post does not expose is
     ``None``, never omitted.
 
-    Build decisions worth knowing (see CLAUDE.md for the full writeup):
+    Build decisions worth knowing (see AGENTS.md for the full writeup):
 
     * **``sender``/``receiver`` are always ``None``** — the party blocks hold
       only geography and the contract allows names only.
