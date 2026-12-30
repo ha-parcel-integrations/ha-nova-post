@@ -191,6 +191,13 @@ ACCOUNT_ID_COUNTERPARTY_PREFIX = "counterparty_"
 # The device name of every account (never its entry title, which carries a
 # piece of the id and only tells entries apart in the integration's list).
 ACCOUNT_TITLE = "Nova Post account"
+# When the account's API key expires, as the user entered it (ISO date) in
+# ``entry.options``. No Nova Post answer carries it: the authorization call
+# returns only a one-hour JWT. Keys are temporary — by default valid for a
+# year — and Nova Post's key list on my.novapost.com shows each key's validity,
+# so the user copies the date from there. Since 2026-11-03 Nova Post extends a
+# key in active use by itself, so the entered date can be too early.
+CONF_API_KEY_EXPIRES = "api_key_expires"
 ACCOUNT_REGION_TITLES = {
     REGION_UKRAINE: "Nova Post Ukraine",
     REGION_INTERNATIONAL: "Nova Post international",

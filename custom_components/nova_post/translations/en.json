@@ -20,17 +20,23 @@
         "title": "Nova Post API key",
         "description": "Paste an API key of your Nova Post account. Create one here: {api_key_url}",
         "data": {
-          "api_key": "API key"
+          "api_key": "API key",
+          "api_key_expires": "API key expires on"
         },
         "data_description": {
-          "api_key": "Kept in Home Assistant and only ever sent to Nova Post."
+          "api_key": "Kept in Home Assistant and only ever sent to Nova Post.",
+          "api_key_expires": "Optional. Nova Post API keys are temporary, by default valid for one year; your key list on Nova Post's site shows the date. Enter it to get a sensor that shows when the key expires. Nova Post extends a key in use by itself, so the date can move."
         }
       },
       "reauth_confirm": {
         "title": "Nova Post API key rejected",
         "description": "Nova Post no longer accepts the stored API key. Paste a working key of the same account. Create one here: {api_key_url}",
         "data": {
-          "api_key": "API key"
+          "api_key": "API key",
+          "api_key_expires": "API key expires on"
+        },
+        "data_description": {
+          "api_key_expires": "Optional. Nova Post API keys are temporary, by default valid for one year; your key list on Nova Post's site shows the date. Enter it to get a sensor that shows when the key expires. Nova Post extends a key in use by itself, so the date can move."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Filter by",
           "delivered_filter_amount": "Delivered parcels: amount",
-          "include_history": "Include status history"
+          "include_history": "Include status history",
+          "api_key_expires": "API key expires on"
+        },
+        "data_description": {
+          "api_key_expires": "Optional. The date your API key expires (Nova Post's key list shows it), for a sensor that shows it. Leave empty to remove the sensor."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Parcel {barcode}"
+      },
+      "api_key_expires": {
+        "name": "API key expires"
       }
     }
   },

@@ -20,17 +20,23 @@
         "title": "Nova Post -API-avain",
         "description": "Liitä Nova Post -tilisi API-avain. Luo se täällä: {api_key_url}",
         "data": {
-          "api_key": "API-avain"
+          "api_key": "API-avain",
+          "api_key_expires": "API-avain vanhenee"
         },
         "data_description": {
-          "api_key": "Tallennetaan Home Assistantiin ja lähetetään vain Nova Postille."
+          "api_key": "Tallennetaan Home Assistantiin ja lähetetään vain Nova Postille.",
+          "api_key_expires": "Valinnainen. Nova Postin API-avaimet ovat väliaikaisia, oletuksena voimassa vuoden; Nova Postin sivuston avainluettelo näyttää päivämäärän. Syötä se, niin saat anturin, joka näyttää, milloin avain vanhenee. Nova Post jatkaa käytössä olevan avaimen voimassaoloa itse, joten päivämäärä voi siirtyä."
         }
       },
       "reauth_confirm": {
         "title": "Nova Postin API-avain hylättiin",
         "description": "Nova Post ei enää hyväksy tallennettua API-avainta. Liitä saman tilin toimiva avain. Luo se täällä: {api_key_url}",
         "data": {
-          "api_key": "API-avain"
+          "api_key": "API-avain",
+          "api_key_expires": "API-avain vanhenee"
+        },
+        "data_description": {
+          "api_key_expires": "Valinnainen. Nova Postin API-avaimet ovat väliaikaisia, oletuksena voimassa vuoden; Nova Postin sivuston avainluettelo näyttää päivämäärän. Syötä se, niin saat anturin, joka näyttää, milloin avain vanhenee. Nova Post jatkaa käytössä olevan avaimen voimassaoloa itse, joten päivämäärä voi siirtyä."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Toimitetut paketit: suodata perusteella",
           "delivered_filter_amount": "Toimitetut paketit: määrä",
-          "include_history": "Sisällytä tilahistoria"
+          "include_history": "Sisällytä tilahistoria",
+          "api_key_expires": "API-avain vanhenee"
+        },
+        "data_description": {
+          "api_key_expires": "Valinnainen. Päivä, jolloin API-avaimesi vanhenee (Nova Postin avainluettelo näyttää sen), sitä näyttävää anturia varten. Jätä tyhjäksi poistaaksesi anturin."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Paketti {barcode}"
+      },
+      "api_key_expires": {
+        "name": "API-avain vanhenee"
       }
     }
   },

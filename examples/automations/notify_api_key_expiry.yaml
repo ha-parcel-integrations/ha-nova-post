@@ -1,0 +1,32 @@
+# Remind you 14 days before a Nova Post account's API key expires.
+#
+# Nova Post API keys are temporary (by default valid for one year), but Nova Post
+# extends a key in active use by itself: check the date before replacing it. It
+# comes from the "API key expires on" field you filled in when adding the
+# account or under Configure; without it the sensor does not exist and this
+# automation never fires.
+
+alias: "Nova Post: API key expires soon"
+description: Remind me two weeks before the Nova Post API key expires.
+mode: single
+
+triggers:
+  - trigger: time
+    at: "09:00:00"
+
+conditions:
+  - condition: template
+    value_template: >-
+      {% set d = strptime(states('sensor.nova_post_account_api_key_expires'), '%Y-%m-%d', none) %}
+      {{ d is not none and (d.date() - now().date()).days == 14 }}
+
+actions:
+  - action: notify.mobile_app
+    data:
+      title: "Nova Post API key expires soon"
+      message: >-
+        Your Nova Post API key expires on
+        {{ states('sensor.nova_post_account_api_key_expires') }}. Check the
+        date in Nova Post's key list: if it was extended, update it under
+        Configure; if not, create a new key and paste it when Home Assistant
+        asks.

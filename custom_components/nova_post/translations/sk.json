@@ -20,17 +20,23 @@
         "title": "Kľúč API Nova Post",
         "description": "Vložte kľúč API svojho účtu Nova Post. Vytvoríte ho tu: {api_key_url}",
         "data": {
-          "api_key": "Kľúč API"
+          "api_key": "Kľúč API",
+          "api_key_expires": "Kľúč API vyprší dňa"
         },
         "data_description": {
-          "api_key": "Uloží sa v Home Assistante a posiela sa iba do Nova Post."
+          "api_key": "Uloží sa v Home Assistante a posiela sa iba do Nova Post.",
+          "api_key_expires": "Nepovinné. Kľúče API Nova Post sú dočasné, predvolene platia jeden rok; dátum nájdete v zozname kľúčov na webe Nova Post. Zadajte ho a získate senzor, ktorý ukazuje, kedy kľúč vyprší. Používaný kľúč Nova Post sama predlžuje, takže sa dátum môže posunúť."
         }
       },
       "reauth_confirm": {
         "title": "Kľúč API Nova Post bol odmietnutý",
         "description": "Nova Post už neprijíma uložený kľúč API. Vložte funkčný kľúč toho istého účtu. Vytvoríte ho tu: {api_key_url}",
         "data": {
-          "api_key": "Kľúč API"
+          "api_key": "Kľúč API",
+          "api_key_expires": "Kľúč API vyprší dňa"
+        },
+        "data_description": {
+          "api_key_expires": "Nepovinné. Kľúče API Nova Post sú dočasné, predvolene platia jeden rok; dátum nájdete v zozname kľúčov na webe Nova Post. Zadajte ho a získate senzor, ktorý ukazuje, kedy kľúč vyprší. Používaný kľúč Nova Post sama predlžuje, takže sa dátum môže posunúť."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Doručené zásielky: filtrovať podľa",
           "delivered_filter_amount": "Doručené zásielky: množstvo",
-          "include_history": "Zahrnúť históriu stavu"
+          "include_history": "Zahrnúť históriu stavu",
+          "api_key_expires": "Kľúč API vyprší dňa"
+        },
+        "data_description": {
+          "api_key_expires": "Nepovinné. Dátum, kedy váš kľúč API vyprší (nájdete ho v zozname kľúčov Nova Post), pre senzor, ktorý ho ukazuje. Nechajte prázdne a senzor sa odstráni."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Zásielka {barcode}"
+      },
+      "api_key_expires": {
+        "name": "Kľúč API vyprší"
       }
     }
   },

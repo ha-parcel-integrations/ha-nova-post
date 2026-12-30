@@ -38,6 +38,7 @@ from .const import (
     ACCOUNT_REGION_TITLES,
     API_KEY_DEFAULT_LOCALE,
     API_KEY_URL_TEMPLATE,
+    CONF_API_KEY_EXPIRES,
     CONF_CLIENT_ID,
     CONF_COUNTERPARTY_REF,
     CONF_DELIVERED_FILTER_AMOUNT,
@@ -82,9 +83,17 @@ _API_KEY_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_API_KEY): selector.TextSelector(
             selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-        )
+        ),
+        # The user copies it from Nova Post's key list; never guessed.
+        vol.Optional(CONF_API_KEY_EXPIRES): selector.DateSelector(),
     }
 )
+
+
+def _expiry_options(user_input: Mapping[str, Any]) -> dict[str, str]:
+    """Return the entered API key expiry as options, or nothing when left empty."""
+    value = user_input.get(CONF_API_KEY_EXPIRES)
+    return {CONF_API_KEY_EXPIRES: value} if value else {}
 
 
 _REGION_SELECTOR = selector.SelectSelector(
@@ -257,11 +266,18 @@ class NovaPostConfigFlow(ConfigFlow, domain=DOMAIN):
         return ids, None
 
     def _show_api_key_form(
-        self, step_id: str, region: str, errors: dict[str, str]
+        self,
+        step_id: str,
+        region: str,
+        errors: dict[str, str],
+        user_input: Mapping[str, Any] | None = None,
     ) -> ConfigFlowResult:
+        # On an error the entered date comes back, the key never does.
         return self.async_show_form(
             step_id=step_id,
-            data_schema=_API_KEY_SCHEMA,
+            data_schema=self.add_suggested_values_to_schema(
+                _API_KEY_SCHEMA, _expiry_options(user_input or {})
+            ),
             errors=errors,
             description_placeholders={
                 "api_key_url": region_api_key_url(
@@ -318,9 +334,10 @@ class NovaPostConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_DELIVERED_FILTER_TYPE: DEFAULT_DELIVERED_FILTER_TYPE,
                         CONF_DELIVERED_FILTER_AMOUNT: DEFAULT_DELIVERED_FILTER_AMOUNT,
                         CONF_INCLUDE_HISTORY: DEFAULT_INCLUDE_HISTORY,
+                        **_expiry_options(user_input),
                     },
                 )
-        return self._show_api_key_form("api_key", self._region, errors)
+        return self._show_api_key_form("api_key", self._region, errors, user_input)
 
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
@@ -353,10 +370,18 @@ class NovaPostConfigFlow(ConfigFlow, domain=DOMAIN):
                 # rebind this entry: its parcels and contents belong to it.
                 if not same_account(entry.data, ids):
                     return self.async_abort(reason="wrong_account")
+                # The old key's expiry never outlives it: the new date, or none.
+                options = {
+                    key: value
+                    for key, value in entry.options.items()
+                    if key != CONF_API_KEY_EXPIRES
+                }
                 return self.async_update_reload_and_abort(
-                    entry, data_updates={CONF_API_KEY: api_key, **ids}
+                    entry,
+                    data_updates={CONF_API_KEY: api_key, **ids},
+                    options={**options, **_expiry_options(user_input)},
                 )
-        return self._show_api_key_form("reauth_confirm", region, errors)
+        return self._show_api_key_form("reauth_confirm", region, errors, user_input)
 
 
 class NovaPostOptionsFlowHandler(OptionsFlowWithReload):
@@ -428,21 +453,43 @@ class NovaPostOptionsFlowHandler(OptionsFlowWithReload):
     async def async_step_settings(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show and handle non-parcel integration settings."""
+        """Show and handle non-parcel integration settings.
+
+        An account also edits (or clears) its API key's expiry date here.
+        """
+        is_account = CONF_API_KEY in self.config_entry.data
         if user_input is not None:
+            options = {
+                key: value
+                for key, value in self.config_entry.options.items()
+                if not (is_account and key == CONF_API_KEY_EXPIRES)
+            }
             return self.async_create_entry(
                 title="",
                 data={
-                    **self.config_entry.options,
+                    **options,
                     CONF_DELIVERED_FILTER_TYPE: user_input[CONF_DELIVERED_FILTER_TYPE],
                     CONF_DELIVERED_FILTER_AMOUNT: int(
                         user_input[CONF_DELIVERED_FILTER_AMOUNT]
                     ),
                     CONF_INCLUDE_HISTORY: bool(user_input[CONF_INCLUDE_HISTORY]),
+                    **(_expiry_options(user_input) if is_account else {}),
                 },
             )
 
         current = self.config_entry.options
+        # Only an account has a key, so only an account has its expiry; the
+        # date is a suggestion, so it can be cleared.
+        expiry: dict[Any, Any] = (
+            {
+                vol.Optional(
+                    CONF_API_KEY_EXPIRES,
+                    description={"suggested_value": current.get(CONF_API_KEY_EXPIRES)},
+                ): selector.DateSelector()
+            }
+            if is_account
+            else {}
+        )
         return self.async_show_form(
             step_id="settings",
             data_schema=vol.Schema(
@@ -466,6 +513,7 @@ class NovaPostOptionsFlowHandler(OptionsFlowWithReload):
                             CONF_INCLUDE_HISTORY, DEFAULT_INCLUDE_HISTORY
                         ),
                     ): selector.BooleanSelector(),
+                    **expiry,
                 }
             ),
         )

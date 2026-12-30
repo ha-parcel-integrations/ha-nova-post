@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 import logging
 from typing import Any
 
@@ -21,9 +21,9 @@ from homeassistant.util import dt as dt_util
 
 from . import NovaPostConfigEntry
 from .account.coordinator import NovaPostAccountCoordinator
-from .const import DOMAIN, ParcelStatus
+from .const import CONF_API_KEY_EXPIRES, DOMAIN, ParcelStatus
 from .device import ATTRIBUTION, build_device_info
-from .shared import parse_iso
+from .shared import parse_api_key_expires, parse_iso
 from .tracking.coordinator import NovaPostCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -62,6 +62,15 @@ async def async_setup_entry(
         f"{entry_id}_outgoing_delivered_parcels",
         f"{entry_id}_last_update",
     }
+    # Kept only while the user has entered a date: once cleared, the sweep
+    # below removes the sensor from the registry.
+    expires = (
+        parse_api_key_expires(entry.options.get(CONF_API_KEY_EXPIRES))
+        if isinstance(coordinator, NovaPostAccountCoordinator)
+        else None
+    )
+    if expires is not None:
+        non_parcel_unique_ids.add(f"{entry_id}_api_key_expires")
     for entity_entry in er.async_entries_for_config_entry(registry, entry_id):
         if (
             entity_entry.domain == "sensor"
@@ -90,6 +99,8 @@ async def async_setup_entry(
         entities.append(NovaPostOutgoingParcelsSensor(coordinator, entry))
         entities.append(NovaPostOutgoingDeliveredSensor(coordinator, entry))
     entities.append(NovaPostLastUpdateSensor(coordinator, entry))
+    if expires is not None:
+        entities.append(NovaPostApiKeyExpiresSensor(entry, expires))
 
     async_add_entities(entities)
 
@@ -416,3 +427,24 @@ class NovaPostLastUpdateSensor(CoordinatorEntity[NovaPostCoordinator], SensorEnt
     def native_value(self) -> datetime | None:
         """Return the native value of the sensor."""
         return self.coordinator.last_success_time
+
+
+class NovaPostApiKeyExpiresSensor(SensorEntity):
+    """Diagnostic sensor: the day the account's API key expires.
+
+    The date is the one the user entered (no Nova Post answer carries it), so
+    it does not follow the coordinator: it stays available while polls fail,
+    which is when it matters most. A changed date reloads the entry.
+    """
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "api_key_expires"
+    _attr_device_class = SensorDeviceClass.DATE
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_should_poll = False
+
+    def __init__(self, entry: ConfigEntry, expires: date) -> None:
+        """Initialize the sensor."""
+        self._attr_unique_id = f"{entry.entry_id}_api_key_expires"
+        self._attr_device_info = build_device_info(entry)
+        self._attr_native_value = expires

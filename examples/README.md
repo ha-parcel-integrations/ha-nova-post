@@ -11,6 +11,8 @@ All examples assume the tracking-code hub (`sensor.nova_post_…`). With an acco
 
 **Feeding Nova Post from e-mail:** on the tracking-code hub every parcel must be registered by its tracking code before it can be tracked (an account finds its parcels by itself). [`automations/track_parcels_from_email.yaml`](automations/track_parcels_from_email.yaml) extracts tracking codes from incoming shipping mails (core IMAP integration + regex, with an optional AI fallback) and registers them automatically; setup guide and pitfalls in [`automations/track_parcels_from_email.md`](automations/track_parcels_from_email.md).
 
+**API key expiry (account):** [`automations/notify_api_key_expiry.yaml`](automations/notify_api_key_expiry.yaml) sends a notification 14 days before the date entered under **API key expires on**, read from `sensor.nova_post_account_api_key_expires`.
+
 ## Services
 
 | Service | Description |

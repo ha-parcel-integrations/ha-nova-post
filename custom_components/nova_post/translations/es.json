@@ -20,17 +20,23 @@
         "title": "Clave API de Nova Post",
         "description": "Pega una clave API de tu cuenta de Nova Post. Créala aquí: {api_key_url}",
         "data": {
-          "api_key": "Clave API"
+          "api_key": "Clave API",
+          "api_key_expires": "La clave API caduca el"
         },
         "data_description": {
-          "api_key": "Se guarda en Home Assistant y solo se envía a Nova Post."
+          "api_key": "Se guarda en Home Assistant y solo se envía a Nova Post.",
+          "api_key_expires": "Opcional. Las claves API de Nova Post son temporales y, por defecto, válidas durante un año; tu lista de claves en el sitio de Nova Post muestra la fecha. Introdúcela para tener un sensor que muestre cuándo caduca la clave. Nova Post prorroga por sí sola las claves en uso, así que la fecha puede cambiar."
         }
       },
       "reauth_confirm": {
         "title": "Clave API de Nova Post rechazada",
         "description": "Nova Post ya no acepta la clave API guardada. Pega una clave válida de la misma cuenta. Créala aquí: {api_key_url}",
         "data": {
-          "api_key": "Clave API"
+          "api_key": "Clave API",
+          "api_key_expires": "La clave API caduca el"
+        },
+        "data_description": {
+          "api_key_expires": "Opcional. Las claves API de Nova Post son temporales y, por defecto, válidas durante un año; tu lista de claves en el sitio de Nova Post muestra la fecha. Introdúcela para tener un sensor que muestre cuándo caduca la clave. Nova Post prorroga por sí sola las claves en uso, así que la fecha puede cambiar."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Paquetes entregados: filtrar por",
           "delivered_filter_amount": "Paquetes entregados: cantidad",
-          "include_history": "Incluir historial de estado"
+          "include_history": "Incluir historial de estado",
+          "api_key_expires": "La clave API caduca el"
+        },
+        "data_description": {
+          "api_key_expires": "Opcional. La fecha en que caduca tu clave API (la muestra la lista de claves de Nova Post), para un sensor que la muestre. Déjala vacía para quitar el sensor."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Paquete {barcode}"
+      },
+      "api_key_expires": {
+        "name": "Caducidad de la clave API"
       }
     }
   },

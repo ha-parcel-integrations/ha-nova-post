@@ -239,6 +239,12 @@ in the private research notes, not here.
   poll, and a changed direction with the same status.
 - **Polling never stops** on an account, and the hot tier looks at both
   directions. A failed poll retries at the daytime cadence, even at night.
+- **The API key's expiry is entered by the user** (`CONF_API_KEY_EXPIRES`, in
+  the options): no API answer carries it, so it is never computed or guessed.
+  Its sensor exists only while a date is set and does not depend on the
+  coordinator, so it stays available while polls fail. Reauth replaces or drops
+  the old key's date. Nova Post extends a key in active use by itself, so the
+  date can be too early.
 - **Options**: an account reloads after its settings form; the hub keeps its
   update listener and menu.
 - **Services**: `track_parcel` / `untrack_parcel` belong to the hub and exist

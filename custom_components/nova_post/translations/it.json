@@ -20,17 +20,23 @@
         "title": "Chiave API Nova Post",
         "description": "Incolla una chiave API del tuo account Nova Post. Creala qui: {api_key_url}",
         "data": {
-          "api_key": "Chiave API"
+          "api_key": "Chiave API",
+          "api_key_expires": "La chiave API scade il"
         },
         "data_description": {
-          "api_key": "Conservata in Home Assistant e inviata solo a Nova Post."
+          "api_key": "Conservata in Home Assistant e inviata solo a Nova Post.",
+          "api_key_expires": "Facoltativo. Le chiavi API di Nova Post sono temporanee, valide per impostazione predefinita un anno; l'elenco delle chiavi sul sito di Nova Post mostra la data. Inseriscila per avere un sensore che mostra quando scade la chiave. Nova Post prolunga da sola una chiave in uso, quindi la data può cambiare."
         }
       },
       "reauth_confirm": {
         "title": "Chiave API Nova Post rifiutata",
         "description": "Nova Post non accetta più la chiave API salvata. Incolla una chiave valida dello stesso account. Creala qui: {api_key_url}",
         "data": {
-          "api_key": "Chiave API"
+          "api_key": "Chiave API",
+          "api_key_expires": "La chiave API scade il"
+        },
+        "data_description": {
+          "api_key_expires": "Facoltativo. Le chiavi API di Nova Post sono temporanee, valide per impostazione predefinita un anno; l'elenco delle chiavi sul sito di Nova Post mostra la data. Inseriscila per avere un sensore che mostra quando scade la chiave. Nova Post prolunga da sola una chiave in uso, quindi la data può cambiare."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Pacchi consegnati: filtra per",
           "delivered_filter_amount": "Pacchi consegnati: quantità",
-          "include_history": "Includi cronologia dello stato"
+          "include_history": "Includi cronologia dello stato",
+          "api_key_expires": "La chiave API scade il"
+        },
+        "data_description": {
+          "api_key_expires": "Facoltativo. La data di scadenza della tua chiave API (la mostra l'elenco delle chiavi di Nova Post), per un sensore che la mostra. Lascia vuoto per rimuovere il sensore."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Pacco {barcode}"
+      },
+      "api_key_expires": {
+        "name": "Scadenza chiave API"
       }
     }
   },

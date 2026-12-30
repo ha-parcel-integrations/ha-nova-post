@@ -37,6 +37,9 @@
       },
       "parcel": {
         "default": "mdi:package-variant-closed"
+      },
+      "api_key_expires": {
+        "default": "mdi:key-alert-outline"
       }
     }
   }

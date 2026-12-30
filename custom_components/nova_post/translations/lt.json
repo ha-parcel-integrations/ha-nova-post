@@ -20,17 +20,23 @@
         "title": "Nova Post API raktas",
         "description": "Įklijuokite savo Nova Post paskyros API raktą. Jį susikurkite čia: {api_key_url}",
         "data": {
-          "api_key": "API raktas"
+          "api_key": "API raktas",
+          "api_key_expires": "API raktas nustoja galioti"
         },
         "data_description": {
-          "api_key": "Laikomas Home Assistant ir siunčiamas tik Nova Post."
+          "api_key": "Laikomas Home Assistant ir siunčiamas tik Nova Post.",
+          "api_key_expires": "Neprivaloma. Nova Post API raktai yra laikini, pagal numatytuosius nustatymus galioja vienus metus; datą rodo raktų sąrašas Nova Post svetainėje. Įveskite ją ir gausite jutiklį, rodantį, kada raktas nustos galioti. Naudojamo rakto galiojimą Nova Post pratęsia pati, todėl data gali pasikeisti."
         }
       },
       "reauth_confirm": {
         "title": "Nova Post API raktas atmestas",
         "description": "Nova Post nebepriima išsaugoto API rakto. Įklijuokite veikiantį tos pačios paskyros raktą. Jį susikurkite čia: {api_key_url}",
         "data": {
-          "api_key": "API raktas"
+          "api_key": "API raktas",
+          "api_key_expires": "API raktas nustoja galioti"
+        },
+        "data_description": {
+          "api_key_expires": "Neprivaloma. Nova Post API raktai yra laikini, pagal numatytuosius nustatymus galioja vienus metus; datą rodo raktų sąrašas Nova Post svetainėje. Įveskite ją ir gausite jutiklį, rodantį, kada raktas nustos galioti. Naudojamo rakto galiojimą Nova Post pratęsia pati, todėl data gali pasikeisti."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Pristatytos siuntos: filtruoti pagal",
           "delivered_filter_amount": "Pristatytos siuntos: kiekis",
-          "include_history": "Įtraukti būsenos istoriją"
+          "include_history": "Įtraukti būsenos istoriją",
+          "api_key_expires": "API raktas nustoja galioti"
+        },
+        "data_description": {
+          "api_key_expires": "Neprivaloma. Data, kai jūsų API raktas nustos galioti (ją rodo Nova Post raktų sąrašas), jutikliui, kuris ją rodo. Palikite tuščią, kad jutiklis būtų pašalintas."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Siunta {barcode}"
+      },
+      "api_key_expires": {
+        "name": "API rakto galiojimo pabaiga"
       }
     }
   },

@@ -20,17 +20,23 @@
         "title": "Cheie API Nova Post",
         "description": "Lipește o cheie API a contului tău Nova Post. Creeaz-o aici: {api_key_url}",
         "data": {
-          "api_key": "Cheie API"
+          "api_key": "Cheie API",
+          "api_key_expires": "Cheia API expiră la"
         },
         "data_description": {
-          "api_key": "Păstrată în Home Assistant și trimisă doar către Nova Post."
+          "api_key": "Păstrată în Home Assistant și trimisă doar către Nova Post.",
+          "api_key_expires": "Opțional. Cheile API Nova Post sunt temporare, valabile implicit un an; lista de chei de pe site-ul Nova Post arată data. Introdu-o pentru a avea un senzor care arată când expiră cheia. Nova Post prelungește singură o cheie folosită, așa că data se poate schimba."
         }
       },
       "reauth_confirm": {
         "title": "Cheia API Nova Post a fost respinsă",
         "description": "Nova Post nu mai acceptă cheia API salvată. Lipește o cheie validă a aceluiași cont. Creeaz-o aici: {api_key_url}",
         "data": {
-          "api_key": "Cheie API"
+          "api_key": "Cheie API",
+          "api_key_expires": "Cheia API expiră la"
+        },
+        "data_description": {
+          "api_key_expires": "Opțional. Cheile API Nova Post sunt temporare, valabile implicit un an; lista de chei de pe site-ul Nova Post arată data. Introdu-o pentru a avea un senzor care arată când expiră cheia. Nova Post prelungește singură o cheie folosită, așa că data se poate schimba."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Colete livrate: filtrează după",
           "delivered_filter_amount": "Colete livrate: număr",
-          "include_history": "Include istoricul stării"
+          "include_history": "Include istoricul stării",
+          "api_key_expires": "Cheia API expiră la"
+        },
+        "data_description": {
+          "api_key_expires": "Opțional. Data la care expiră cheia ta API (o arată lista de chei Nova Post), pentru un senzor care o arată. Lasă gol pentru a elimina senzorul."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Colet {barcode}"
+      },
+      "api_key_expires": {
+        "name": "Expirarea cheii API"
       }
     }
   },
