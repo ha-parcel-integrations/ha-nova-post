@@ -64,11 +64,13 @@ NEW_ISSUE_URL = (
 # or locker*, not handed over. That is ``at_pickup_point`` here; the carrier's
 # word for actually handed over is "Received" (9/10/11/106), mapped to
 # ``delivered``. Neither the published table nor the app's bucketing is a
-# superset of the other — an unmapped code still falls back to ``unknown``
+# superset of the other, so codes only the app knows (3, 44, 107, 124, 129) are
+# mapped from its bucketing — an unmapped code still falls back to ``unknown``
 # with a one-shot warning, same as every other suite carrier.
 _STATUS_MAP: dict[str, ParcelStatus] = {
     "1": ParcelStatus.REGISTERED,  # Ready to send
     "2": ParcelStatus.PROBLEM,  # Deleted
+    "3": ParcelStatus.PROBLEM,  # Lost
     "4": ParcelStatus.IN_TRANSIT,  # Accepted for sending
     "5": ParcelStatus.IN_TRANSIT,  # Sent from the sender's division
     "6": ParcelStatus.IN_TRANSIT,  # Arrived in the recipient's city
@@ -85,6 +87,7 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "30": ParcelStatus.IN_TRANSIT,  # Arrived at customs terminal
     "31": ParcelStatus.IN_TRANSIT,  # Departed from customs terminal
     "41": ParcelStatus.IN_TRANSIT,  # In the sender's city
+    "44": ParcelStatus.IN_TRANSIT,  # On the way
     "99": ParcelStatus.PROBLEM,  # Delivery to Postomat impossible
     "101": ParcelStatus.OUT_FOR_DELIVERY,  # Uploaded to the courier
     "102": ParcelStatus.RETURNING,  # Returns (sender ordered a return)
@@ -92,6 +95,7 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "104": ParcelStatus.IN_TRANSIT,  # Redirecting
     "105": ParcelStatus.PROBLEM,  # Utilization
     "106": ParcelStatus.DELIVERED,  # Received; return-shipment docs created
+    "107": ParcelStatus.AT_PICKUP_POINT,  # Arrived, waiting for collection
     "110": ParcelStatus.IN_TRANSIT,  # Transferred to temporary storage
     "111": ParcelStatus.PROBLEM,  # Failed delivery attempt
     "112": ParcelStatus.IN_TRANSIT,  # Delivery date postponed
@@ -106,10 +110,12 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "121": ParcelStatus.IN_TRANSIT,  # Sent to destination city after customs
     "122": ParcelStatus.IN_TRANSIT,  # Customs: preparing documents
     "123": ParcelStatus.PROBLEM,  # Awaiting information from the recipient
+    "124": ParcelStatus.PROBLEM,  # Lost
     "125": ParcelStatus.IN_TRANSIT,  # Customs: verifying
     "126": ParcelStatus.IN_TRANSIT,  # Customs: document processing
     "127": ParcelStatus.IN_TRANSIT,  # Customs: document processing
     "128": ParcelStatus.IN_TRANSIT,  # Customs: document processing
+    "129": ParcelStatus.RETURNING,  # Refused
     "130": ParcelStatus.PROBLEM,  # Import prohibited by customs
     "131": ParcelStatus.RETURNING,  # Return of uncleared cargo
     "132": ParcelStatus.RETURNING,  # Preparing for return

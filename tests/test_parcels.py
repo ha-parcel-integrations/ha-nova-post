@@ -55,6 +55,7 @@ from .payloads import (
     [
         ("1", ParcelStatus.REGISTERED),
         ("2", ParcelStatus.PROBLEM),
+        ("3", ParcelStatus.PROBLEM),
         ("4", ParcelStatus.IN_TRANSIT),
         ("5", ParcelStatus.IN_TRANSIT),
         ("6", ParcelStatus.IN_TRANSIT),
@@ -65,10 +66,14 @@ from .payloads import (
         ("11", ParcelStatus.DELIVERED),
         ("12", ParcelStatus.IN_TRANSIT),
         ("41", ParcelStatus.IN_TRANSIT),
+        ("44", ParcelStatus.IN_TRANSIT),
         ("101", ParcelStatus.OUT_FOR_DELIVERY),
         ("102", ParcelStatus.RETURNING),
         ("106", ParcelStatus.DELIVERED),
+        ("107", ParcelStatus.AT_PICKUP_POINT),
         ("111", ParcelStatus.PROBLEM),
+        ("124", ParcelStatus.PROBLEM),
+        ("129", ParcelStatus.RETURNING),
         ("999", ParcelStatus.UNKNOWN),
     ],
 )
