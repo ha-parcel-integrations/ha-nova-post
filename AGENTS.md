@@ -59,8 +59,7 @@ old surface lacked. This section is the HA-side decisions and what changed.
   raises `NovaPostApiError` on anything else non-2xx.
 - **Host is `novaposhta.ua`, not `novapost.com`.** Both are live-confirmed to
   serve byte-identical bodies for the same TTN — one shared NOVA-group
-  backend, two brand hostnames — chosen to match this integration's existing
-  branding and its tracking-page URL.
+  backend, two brand hostnames.
 - **Tracking codes are accepted unvalidated (any non-empty string) — the
   surface itself validates nothing**. Real formats vary too much to gate on
   client-side: confirmed shapes include the original 14-digit Ukrainian
@@ -108,9 +107,8 @@ old surface lacked. This section is the HA-side decisions and what changed.
   known.
 - **`url` is always constructible once a tracking code exists**, even for a
   code the carrier does not (yet) recognise — `TRACKING_URL_TEMPLATE` in
-  `const.py` is `https://novaposhta.ua/tracking/{ttn}` (no locale prefix: the
-  no-prefix form is confirmed to resolve regardless of the user's language,
-  unlike `novapost.com`'s required two-segment `{lang}-{country}` tag).
+  `const.py` is `https://novapost.com/en-pl/tracking/{ttn}`: the carrier is
+  international, and a fixed locale always resolves.
 - **`weight` is `total_weight` (kg), `dimensions` is `parcels[0]`'s
   `length`/`width`/`height` (cm)** — both confirmed on the real capture
   (`total_weight: 0.36` against `24×17×2`, only sane as kg/cm), resolving the
