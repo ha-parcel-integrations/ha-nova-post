@@ -6,6 +6,7 @@ import pytest
 from pytest_homeassistant_custom_component.plugins import hass  # noqa: F401
 
 from custom_components.nova_post import shared as parcels_shared
+from custom_components.nova_post.account import parcels as account_parcels
 from custom_components.nova_post.tracking import parcels
 
 
@@ -33,6 +34,12 @@ def reset_one_shot_warnings():
     parcels_shared._unmapped_statuses_logged.clear()
     parcels._schema_drift_logged = False
     parcels._delivered_at_inferred_logged = False
+    account_parcels._missing_status_logged.clear()
+    account_parcels._chain_logged = False
+    account_parcels._unknown_delivery_types_logged.clear()
+    account_parcels._tracking_drift_logged = False
+    account_parcels._units_logged = False
+    account_parcels._delivered_at_inferred_logged = False
 
 
 if sys.platform == "win32":

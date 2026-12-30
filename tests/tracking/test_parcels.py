@@ -457,5 +457,7 @@ def test_capabilities_reflect_the_rest_surface():
         "url",
         "history",
     } == CAPABILITIES
-    assert {"pickup_point"} == PENDING_CAPABILITIES
+    # The flat pending set is every variant's pending set minus what any
+    # variant already confirms; ``contents`` is still a guess on accounts.
+    assert {"pickup_point", "contents"} == PENDING_CAPABILITIES
     assert not CAPABILITIES & PENDING_CAPABILITIES

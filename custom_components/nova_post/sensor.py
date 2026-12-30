@@ -20,6 +20,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import NovaPostConfigEntry
+from .account.coordinator import NovaPostAccountCoordinator
 from .const import DOMAIN, ParcelStatus
 from .device import ATTRIBUTION, build_device_info
 from .shared import parse_iso
@@ -57,6 +58,8 @@ async def async_setup_entry(
         f"{entry_id}_awaiting_pickup",
         f"{entry_id}_next_delivery",
         f"{entry_id}_delivered_parcels",
+        f"{entry_id}_outgoing_parcels",
+        f"{entry_id}_outgoing_delivered_parcels",
         f"{entry_id}_last_update",
     }
     for entity_entry in er.async_entries_for_config_entry(registry, entry_id):
@@ -82,6 +85,10 @@ async def async_setup_entry(
     )
     entities.append(NovaPostNextDeliverySensor(coordinator, entry))
     entities.append(NovaPostDeliveredParcelsSensor(coordinator, entry))
+    if isinstance(coordinator, NovaPostAccountCoordinator):
+        # Only an account knows the parcels it sends.
+        entities.append(NovaPostOutgoingParcelsSensor(coordinator, entry))
+        entities.append(NovaPostOutgoingDeliveredSensor(coordinator, entry))
     entities.append(NovaPostLastUpdateSensor(coordinator, entry))
 
     async_add_entities(entities)
@@ -328,6 +335,66 @@ class NovaPostDeliveredParcelsSensor(
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the extra state attributes."""
         return {"parcels": self.coordinator.delivered}
+
+
+class NovaPostOutgoingParcelsSensor(
+    CoordinatorEntity[NovaPostAccountCoordinator], SensorEntity
+):
+    """Summary sensor: count of active outgoing parcels of an account."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "outgoing_parcels"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_attribution = ATTRIBUTION
+    _unrecorded_attributes = frozenset({"parcels"})
+
+    def __init__(
+        self, coordinator: NovaPostAccountCoordinator, entry: ConfigEntry
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.entry_id}_outgoing_parcels"
+        self._attr_device_info = build_device_info(entry)
+
+    @property
+    def native_value(self) -> int:
+        """Return the native value of the sensor."""
+        return len(self.coordinator.outgoing or [])
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the extra state attributes."""
+        return {"parcels": self.coordinator.outgoing or []}
+
+
+class NovaPostOutgoingDeliveredSensor(
+    CoordinatorEntity[NovaPostAccountCoordinator], SensorEntity
+):
+    """Summary sensor: count of delivered outgoing parcels of an account."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "outgoing_delivered_parcels"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_attribution = ATTRIBUTION
+    _unrecorded_attributes = frozenset({"parcels"})
+
+    def __init__(
+        self, coordinator: NovaPostAccountCoordinator, entry: ConfigEntry
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.entry_id}_outgoing_delivered_parcels"
+        self._attr_device_info = build_device_info(entry)
+
+    @property
+    def native_value(self) -> int:
+        """Return the native value of the sensor."""
+        return len(self.coordinator.delivered_outgoing or [])
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the extra state attributes."""
+        return {"parcels": self.coordinator.delivered_outgoing or []}
 
 
 class NovaPostLastUpdateSensor(CoordinatorEntity[NovaPostCoordinator], SensorEntity):

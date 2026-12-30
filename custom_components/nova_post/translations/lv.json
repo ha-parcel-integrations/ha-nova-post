@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Iestatīt Nova Post",
-        "description": "Nova Post izsekošanai nav nepieciešams konts vai pasta indekss — centrmezgls tiek izveidots uzreiz. Sūtījumus pievienosi vēlāk, izmantojot integrācijas opcijas vai pakalpojumu `nova_post.track_parcel`."
+        "menu_options": {
+          "account": "Konts (automātiska importēšana)",
+          "tracking": "Izsekošanas kodi"
+        }
+      },
+      "account": {
+        "title": "Iestatīt Nova Post kontu",
+        "description": "Izvēlies, kur ir reģistrēts tavs Nova Post konts. Ukrainas konts seko saviem ienākošajiem un izejošajiem sūtījumiem, kā arī pakām, kas sūtītas uz tā tālruņa numuru un no tā, tiklīdz sūtītājs tās nodevis; citas valsts konts seko saviem ienākošajiem un izejošajiem sūtījumiem. Katrai iespējai vajag API atslēgu no tās vietnes.",
+        "data": {
+          "region": "Konta valsts"
+        }
+      },
+      "api_key": {
+        "title": "Nova Post API atslēga",
+        "description": "Ielīmē sava Nova Post konta API atslēgu. Izveido to šeit: {api_key_url}",
+        "data": {
+          "api_key": "API atslēga"
+        },
+        "data_description": {
+          "api_key": "Glabājas Home Assistant un tiek sūtīta tikai uz Nova Post."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nova Post API atslēga noraidīta",
+        "description": "Nova Post vairs nepieņem saglabāto API atslēgu. Ielīmē tā paša konta derīgu atslēgu. Izveido to šeit: {api_key_url}",
+        "data": {
+          "api_key": "API atslēga"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post jau ir iestatīts."
+      "already_configured": "Šis Nova Post centrmezgls vai konts jau ir iestatīts.",
+      "reauth_successful": "Nova Post atkārtota autentifikācija bija veiksmīga.",
+      "wrong_account": "Šī atslēga pieder citam Nova Post kontam, vai Nova Post nevar apstiprināt, ka tas ir tas pats konts. Pievieno to kā jaunu ierakstu."
+    },
+    "error": {
+      "invalid_auth": "Nova Post noraidīja šo API atslēgu.",
+      "cannot_connect": "Neizdevās sazināties ar Nova Post. Mēģiniet vēlreiz.",
+      "unknown": "Nova Post pieņēma atslēgu, bet nenorādīja, kuram kontam tā pieder. Mēģiniet vēlāk.",
+      "wrong_region": "Šī atslēga neatver Nova Poshta Ukrainas API. Izveido atslēgu, izmantojot saiti augstāk, vai sāc no jauna un izvēlies Citas valstis (Nova Post).",
+      "wrong_region_reauth": "Šī atslēga neatver Nova Poshta Ukrainas API. Izveido atslēgu, izmantojot saiti augstāk."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Dienas",
         "parcels": "Paku skaits"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukraina (Nova Poshta)",
+        "international": "Citas valstis (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Saturs",
           "description": "Kas ir sūtījumā, saviem vārdiem. Tukšs teksts to izdzēš."
+        },
+        "config_entry_id": {
+          "name": "Centrmezgls vai konts",
+          "description": "Nova Post centrmezgls vai konts, kuram vērtību saglabāt. Nepieciešams, ja iestatīti vairāki un neviens vēl nepazīst kodu."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Sūtījums tika reģistrēts",
       "parcel_status_changed": "Sūtījuma statuss mainījās",
       "parcel_delivered": "Sūtījums tika piegādāts",
-      "parcel_delivery_time_changed": "Sūtījuma paredzamais piegādes laiks mainījās"
+      "parcel_delivery_time_changed": "Sūtījuma paredzamais piegādes laiks mainījās",
+      "outgoing_parcel_status_changed": "Izejošās pakas statuss ir mainījies",
+      "outgoing_parcel_delivered": "Izejošā paka tika piegādāta"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Piegādātās pakas",
         "unit_of_measurement": "pakas"
       },
+      "outgoing_parcels": {
+        "name": "Izejošās pakas",
+        "unit_of_measurement": "pakas"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Piegādātās izejošās pakas",
+        "unit_of_measurement": "pakas"
+      },
       "last_update": {
         "name": "Pēdējā veiksmīgā atjaunināšana"
       },
       "parcel": {
         "name": "Paka {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Neviens Nova Post centrmezgls vai konts nepazīst šo kodu. Izvēlieties, kuram to saglabāt."
     }
   }
 }

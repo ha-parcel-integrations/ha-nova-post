@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Nova Post instellen",
-        "description": "Nova Post-tracking heeft geen account of postcode nodig — de hub wordt direct aangemaakt. Pakketten voeg je daarna toe via de integratie-opties of de service `nova_post.track_parcel`."
+        "menu_options": {
+          "account": "Account (automatisch importeren)",
+          "tracking": "Trackingcodes"
+        }
+      },
+      "account": {
+        "title": "Nova Post-account instellen",
+        "description": "Kies waar je Nova Post-account geregistreerd is. Een Oekraïens account volgt zijn inkomende en uitgaande zendingen en ook de pakketten naar en van zijn telefoonnummer zodra de afzender ze heeft afgegeven; een account in een ander land volgt zijn inkomende en uitgaande zendingen. Elke optie heeft een API-sleutel van de eigen site nodig.",
+        "data": {
+          "region": "Land van het account"
+        }
+      },
+      "api_key": {
+        "title": "Nova Post API-sleutel",
+        "description": "Plak een API-sleutel van je Nova Post-account. Maak er hier een aan: {api_key_url}",
+        "data": {
+          "api_key": "API-sleutel"
+        },
+        "data_description": {
+          "api_key": "Blijft in Home Assistant en gaat alleen naar Nova Post."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nova Post API-sleutel geweigerd",
+        "description": "Nova Post accepteert de opgeslagen API-sleutel niet meer. Plak een werkende sleutel van hetzelfde account. Maak er hier een aan: {api_key_url}",
+        "data": {
+          "api_key": "API-sleutel"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post is al ingesteld."
+      "already_configured": "Deze Nova Post-hub of dit account is al ingesteld.",
+      "reauth_successful": "Nova Post is opnieuw geverifieerd.",
+      "wrong_account": "Die sleutel hoort bij een ander Nova Post-account, of Nova Post kan niet bevestigen dat het hetzelfde is. Voeg hem in plaats daarvan toe als nieuwe integratie."
+    },
+    "error": {
+      "invalid_auth": "Nova Post heeft deze API-sleutel geweigerd.",
+      "cannot_connect": "Kon Nova Post niet bereiken. Probeer het opnieuw.",
+      "unknown": "Nova Post heeft de sleutel geaccepteerd maar niet gezegd bij welk account hij hoort. Probeer het later opnieuw.",
+      "wrong_region": "Deze sleutel opent de Oekraïense API van Nova Poshta niet. Maak een sleutel aan via de link hierboven, of begin opnieuw en kies Andere landen (Nova Post).",
+      "wrong_region_reauth": "Deze sleutel opent de Oekraïense API van Nova Poshta niet. Maak een sleutel aan via de link hierboven."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Dagen",
         "parcels": "Aantal pakketten"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Oekraïne (Nova Poshta)",
+        "international": "Andere landen (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Inhoud",
           "description": "Wat er in het pakket zit, in je eigen woorden. Een lege tekst wist de inhoud."
+        },
+        "config_entry_id": {
+          "name": "Hub of account",
+          "description": "De Nova Post-hub of het account waarvoor dit wordt opgeslagen. Nodig als er meerdere zijn ingesteld en nog geen de code kent."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Een pakket is geregistreerd",
       "parcel_status_changed": "De status van een pakket is gewijzigd",
       "parcel_delivered": "Een pakket is bezorgd",
-      "parcel_delivery_time_changed": "De verwachte bezorgtijd van een pakket is gewijzigd"
+      "parcel_delivery_time_changed": "De verwachte bezorgtijd van een pakket is gewijzigd",
+      "outgoing_parcel_status_changed": "De status van een uitgaand pakket is gewijzigd",
+      "outgoing_parcel_delivered": "Een uitgaand pakket is bezorgd"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Bezorgde pakketten",
         "unit_of_measurement": "pakketten"
       },
+      "outgoing_parcels": {
+        "name": "Uitgaande pakketten",
+        "unit_of_measurement": "pakketten"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Uitgaande bezorgde pakketten",
+        "unit_of_measurement": "pakketten"
+      },
       "last_update": {
         "name": "Laatste succesvolle update"
       },
       "parcel": {
         "name": "Pakket {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Geen Nova Post-hub of -account kent deze code. Kies waarvoor je dit wilt opslaan."
     }
   }
 }

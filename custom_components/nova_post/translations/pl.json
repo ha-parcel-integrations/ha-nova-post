@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Konfiguracja Nova Post",
-        "description": "Śledzenie Nova Post nie wymaga konta ani kodu pocztowego — hub jest tworzony od razu. Paczki dodajesz później przez opcje integracji lub usługę `nova_post.track_parcel`."
+        "menu_options": {
+          "account": "Konto (automatyczny import)",
+          "tracking": "Numery przesyłek"
+        }
+      },
+      "account": {
+        "title": "Konfiguracja konta Nova Post",
+        "description": "Wybierz, gdzie zarejestrowane jest twoje konto Nova Post. Konto ukraińskie śledzi swoje przesyłki przychodzące i wychodzące, a także przesyłki wysyłane na jego numer telefonu i z niego, gdy tylko nadawca je przekaże; konto w innym kraju śledzi swoje przesyłki przychodzące i wychodzące. Każda opcja wymaga klucza API z własnej strony.",
+        "data": {
+          "region": "Kraj konta"
+        }
+      },
+      "api_key": {
+        "title": "Klucz API Nova Post",
+        "description": "Wklej klucz API swojego konta Nova Post. Utworzysz go tutaj: {api_key_url}",
+        "data": {
+          "api_key": "Klucz API"
+        },
+        "data_description": {
+          "api_key": "Przechowywany w Home Assistant i wysyłany tylko do Nova Post."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Klucz API Nova Post odrzucony",
+        "description": "Nova Post nie akceptuje już zapisanego klucza API. Wklej działający klucz tego samego konta. Utworzysz go tutaj: {api_key_url}",
+        "data": {
+          "api_key": "Klucz API"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post jest już skonfigurowane."
+      "already_configured": "Ten hub lub to konto Nova Post jest już skonfigurowane.",
+      "reauth_successful": "Ponowne uwierzytelnienie Nova Post zakończone powodzeniem.",
+      "wrong_account": "Ten klucz należy do innego konta Nova Post albo Nova Post nie może potwierdzić, że to samo konto. Dodaj go zamiast tego jako nowy wpis."
+    },
+    "error": {
+      "invalid_auth": "Nova Post odrzuciła ten klucz API.",
+      "cannot_connect": "Nie można połączyć się z Nova Post. Spróbuj ponownie.",
+      "unknown": "Nova Post przyjęła klucz, ale nie podała, do którego konta należy. Spróbuj ponownie później.",
+      "wrong_region": "Ten klucz nie otwiera ukraińskiego API Nova Poshta. Utwórz klucz pod linkiem powyżej albo zacznij od nowa i wybierz Inne kraje (Nova Post).",
+      "wrong_region_reauth": "Ten klucz nie otwiera ukraińskiego API Nova Poshta. Utwórz klucz pod linkiem powyżej."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Dni",
         "parcels": "Liczba przesyłek"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukraina (Nova Poshta)",
+        "international": "Inne kraje (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Zawartość",
           "description": "Co jest w paczce, własnymi słowami. Pusty tekst ją usuwa."
+        },
+        "config_entry_id": {
+          "name": "Hub lub konto",
+          "description": "Hub lub konto Nova Post, dla którego zapisać wartość. Wymagane, gdy skonfigurowano kilka i żadne jeszcze nie zna kodu."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Zarejestrowano paczkę",
       "parcel_status_changed": "Status paczki się zmienił",
       "parcel_delivered": "Paczka została dostarczona",
-      "parcel_delivery_time_changed": "Przewidywany czas dostawy paczki się zmienił"
+      "parcel_delivery_time_changed": "Przewidywany czas dostawy paczki się zmienił",
+      "outgoing_parcel_status_changed": "Status wysyłanej przesyłki się zmienił",
+      "outgoing_parcel_delivered": "Wysyłana przesyłka została doręczona"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Doręczone przesyłki",
         "unit_of_measurement": "przesyłki"
       },
+      "outgoing_parcels": {
+        "name": "Wysyłane przesyłki",
+        "unit_of_measurement": "przesyłki"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Doręczone wysyłane przesyłki",
+        "unit_of_measurement": "przesyłki"
+      },
       "last_update": {
         "name": "Ostatnia udana aktualizacja"
       },
       "parcel": {
         "name": "Przesyłka {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Żaden hub ani konto Nova Post nie zna tego kodu. Wybierz, dla którego go zapisać."
     }
   }
 }

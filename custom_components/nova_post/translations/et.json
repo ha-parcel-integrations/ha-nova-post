@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Seadista Nova Post",
-        "description": "Nova Post jälgimine ei vaja kontot ega sihtnumbrit — jaotur luuakse kohe. Lisa pakid hiljem integratsiooni valikute või teenuse `nova_post.track_parcel` kaudu."
+        "menu_options": {
+          "account": "Konto (automaatne import)",
+          "tracking": "Jälgimiskoodid"
+        }
+      },
+      "account": {
+        "title": "Seadista Nova Posti konto",
+        "description": "Vali, kus sinu Nova Posti konto on registreeritud. Ukraina konto jälgib oma sissetulevaid ja väljaminevaid saadetisi ning ka konto telefoninumbrile ja sealt saadetud pakke, kui saatja on need üle andnud; teise riigi konto jälgib oma sissetulevaid ja väljaminevaid saadetisi. Iga valik vajab oma saidi API-võtit.",
+        "data": {
+          "region": "Konto riik"
+        }
+      },
+      "api_key": {
+        "title": "Nova Posti API-võti",
+        "description": "Kleebi oma Nova Posti konto API-võti. Loo see siin: {api_key_url}",
+        "data": {
+          "api_key": "API-võti"
+        },
+        "data_description": {
+          "api_key": "Hoitakse Home Assistantis ja saadetakse ainult Nova Postile."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nova Posti API-võti lükati tagasi",
+        "description": "Nova Post ei aktsepteeri enam salvestatud API-võtit. Kleebi sama konto töötav võti. Loo see siin: {api_key_url}",
+        "data": {
+          "api_key": "API-võti"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post on juba seadistatud."
+      "already_configured": "See Nova Posti jaotur või konto on juba seadistatud.",
+      "reauth_successful": "Nova Posti uuesti autentimine õnnestus.",
+      "wrong_account": "See võti kuulub teisele Nova Posti kontole või Nova Post ei saa kinnitada, et see on sama konto. Lisa see hoopis uue kirjena."
+    },
+    "error": {
+      "invalid_auth": "Nova Post lükkas selle API-võtme tagasi.",
+      "cannot_connect": "Nova Postiga ei saanud ühendust. Proovi uuesti.",
+      "unknown": "Nova Post võttis võtme vastu, kuid ei öelnud, millisele kontole see kuulub. Proovi hiljem uuesti.",
+      "wrong_region": "See võti ei ava Nova Poshta Ukraina API-t. Loo võti ülaltoodud lingil või alusta uuesti ja vali Muud riigid (Nova Post).",
+      "wrong_region_reauth": "See võti ei ava Nova Poshta Ukraina API-t. Loo võti ülaltoodud lingil."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Päevad",
         "parcels": "Pakkide arv"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukraina (Nova Poshta)",
+        "international": "Muud riigid (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Sisu",
           "description": "Mis pakis on, oma sõnadega. Tühi tekst kustutab selle."
+        },
+        "config_entry_id": {
+          "name": "Jaotur või konto",
+          "description": "Nova Posti jaotur või konto, mille jaoks väärtus salvestatakse. Vajalik, kui neid on mitu ja ükski ei tunne koodi veel."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Pakk registreeriti",
       "parcel_status_changed": "Paki olek muutus",
       "parcel_delivered": "Pakk toimetati kohale",
-      "parcel_delivery_time_changed": "Paki eeldatav kättetoimetamise aeg muutus"
+      "parcel_delivery_time_changed": "Paki eeldatav kättetoimetamise aeg muutus",
+      "outgoing_parcel_status_changed": "Väljuva paki staatus muutus",
+      "outgoing_parcel_delivered": "Väljuv pakk toimetati kohale"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Kohale toimetatud pakid",
         "unit_of_measurement": "pakki"
       },
+      "outgoing_parcels": {
+        "name": "Väljuvad pakid",
+        "unit_of_measurement": "pakki"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Kohale toimetatud väljuvad pakid",
+        "unit_of_measurement": "pakki"
+      },
       "last_update": {
         "name": "Viimane õnnestunud värskendus"
       },
       "parcel": {
         "name": "Pakk {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Ükski Nova Posti jaotur ega konto ei tunne seda koodi. Vali, mille jaoks see salvestada."
     }
   }
 }

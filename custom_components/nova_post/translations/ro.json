@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Configurare Nova Post",
-        "description": "Urmărirea Nova Post nu necesită cont sau cod poștal — hub-ul este creat imediat. Adaugă colete ulterior prin opțiunile integrării sau serviciul `nova_post.track_parcel`."
+        "menu_options": {
+          "account": "Cont (import automat)",
+          "tracking": "Coduri de urmărire"
+        }
+      },
+      "account": {
+        "title": "Configurează un cont Nova Post",
+        "description": "Alege unde este înregistrat contul tău Nova Post. Un cont din Ucraina își urmărește expedierile primite și trimise, precum și coletele trimise către numărul său de telefon sau de la acesta, de îndată ce expeditorul le-a predat; un cont din altă țară își urmărește expedierile primite și trimise. Fiecare opțiune are nevoie de o cheie API de pe propriul site.",
+        "data": {
+          "region": "Țara contului"
+        }
+      },
+      "api_key": {
+        "title": "Cheie API Nova Post",
+        "description": "Lipește o cheie API a contului tău Nova Post. Creeaz-o aici: {api_key_url}",
+        "data": {
+          "api_key": "Cheie API"
+        },
+        "data_description": {
+          "api_key": "Păstrată în Home Assistant și trimisă doar către Nova Post."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Cheia API Nova Post a fost respinsă",
+        "description": "Nova Post nu mai acceptă cheia API salvată. Lipește o cheie validă a aceluiași cont. Creeaz-o aici: {api_key_url}",
+        "data": {
+          "api_key": "Cheie API"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post este deja configurat."
+      "already_configured": "Acest hub sau cont Nova Post este deja configurat.",
+      "reauth_successful": "Nova Post a fost reautentificat cu succes.",
+      "wrong_account": "Cheia aparține altui cont Nova Post sau Nova Post nu poate confirma că este același cont. Adaug-o în schimb ca intrare nouă."
+    },
+    "error": {
+      "invalid_auth": "Nova Post a respins această cheie API.",
+      "cannot_connect": "Nova Post nu a putut fi contactat. Încearcă din nou.",
+      "unknown": "Nova Post a acceptat cheia, dar nu a spus cărui cont îi aparține. Încearcă din nou mai târziu.",
+      "wrong_region": "Această cheie nu deschide API-ul ucrainean Nova Poshta. Creează o cheie de la linkul de mai sus sau începe din nou și alege Alte țări (Nova Post).",
+      "wrong_region_reauth": "Această cheie nu deschide API-ul ucrainean Nova Poshta. Creează o cheie de la linkul de mai sus."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Zile",
         "parcels": "Număr de colete"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ucraina (Nova Poshta)",
+        "international": "Alte țări (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Conținut",
           "description": "Ce se află în colet, cu cuvintele tale. Un text gol îl șterge."
+        },
+        "config_entry_id": {
+          "name": "Hub sau cont",
+          "description": "Hubul sau contul Nova Post pentru care se salvează valoarea. Necesar când sunt configurate mai multe și niciunul nu cunoaște încă codul."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "A fost înregistrat un colet",
       "parcel_status_changed": "Starea unui colet s-a schimbat",
       "parcel_delivered": "Un colet a fost livrat",
-      "parcel_delivery_time_changed": "Ora estimată de livrare a unui colet s-a schimbat"
+      "parcel_delivery_time_changed": "Ora estimată de livrare a unui colet s-a schimbat",
+      "outgoing_parcel_status_changed": "Starea unui colet expediat s-a schimbat",
+      "outgoing_parcel_delivered": "Un colet expediat a fost livrat"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Colete livrate",
         "unit_of_measurement": "colete"
       },
+      "outgoing_parcels": {
+        "name": "Colete expediate",
+        "unit_of_measurement": "colete"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Colete expediate livrate",
+        "unit_of_measurement": "colete"
+      },
       "last_update": {
         "name": "Ultima actualizare reușită"
       },
       "parcel": {
         "name": "Colet {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Niciun hub sau cont Nova Post nu cunoaște acest cod. Alege pentru care îl salvezi."
     }
   }
 }

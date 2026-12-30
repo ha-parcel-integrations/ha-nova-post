@@ -7,9 +7,9 @@ Ready-to-paste Home Assistant snippets for the Nova Post integration.
 | [`automations/`](automations/) | YAML automations — copy them into your `automations.yaml` or paste them into the Automation editor in **raw editor** mode. |
 | [`dashboards/`](dashboards/) | Lovelace snippets, including [`add_parcel_card.yaml`](dashboards/add_parcel_card.yaml) — track a new parcel straight from a dashboard via the `nova_post.track_parcel` service. |
 
-All examples assume a single Nova Post hub. Adjust entity IDs to match yours.
+All examples assume the tracking-code hub (`sensor.nova_post_…`). With an account, its entities start with `sensor.nova_post_account_…`; adjust entity IDs to match yours.
 
-**Feeding Nova Post from e-mail:** Nova Post is code-based — every parcel must be registered by its tracking code before it can be tracked. [`automations/track_parcels_from_email.yaml`](automations/track_parcels_from_email.yaml) extracts tracking codes from incoming shipping mails (core IMAP integration + regex, with an optional AI fallback) and registers them automatically; setup guide and pitfalls in [`automations/track_parcels_from_email.md`](automations/track_parcels_from_email.md).
+**Feeding Nova Post from e-mail:** on the tracking-code hub every parcel must be registered by its tracking code before it can be tracked (an account finds its parcels by itself). [`automations/track_parcels_from_email.yaml`](automations/track_parcels_from_email.yaml) extracts tracking codes from incoming shipping mails (core IMAP integration + regex, with an optional AI fallback) and registers them automatically; setup guide and pitfalls in [`automations/track_parcels_from_email.md`](automations/track_parcels_from_email.md).
 
 ## Services
 

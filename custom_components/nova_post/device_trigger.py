@@ -1,8 +1,9 @@
 """Device triggers for the Nova Post parcel tracker integration.
 
 Surfaces the parcel events the coordinator fires on the HA event bus as
-no-code automation triggers. Each trigger filters on the hub's ``device_id``
-(attached to every event).
+no-code automation triggers. Each trigger filters on the entry's
+``device_id`` (attached to every event). The outgoing pair only ever fires on
+an account's device.
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ TRIGGER_EVENTS = {
     "parcel_status_changed": f"{DOMAIN}_parcel_status_changed",
     "parcel_delivered": f"{DOMAIN}_parcel_delivered",
     "parcel_delivery_time_changed": f"{DOMAIN}_parcel_delivery_time_changed",
+    "outgoing_parcel_status_changed": f"{DOMAIN}_outgoing_parcel_status_changed",
+    "outgoing_parcel_delivered": f"{DOMAIN}_outgoing_parcel_delivered",
 }
 TRIGGER_TYPES = set(TRIGGER_EVENTS)
 
