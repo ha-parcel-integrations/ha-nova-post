@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Määritä Nova Post",
-        "description": "Nova Postin seuranta ei vaadi tiliä eikä postinumeroa — keskus luodaan heti. Lisää paketteja myöhemmin integraation asetusten tai `nova_post.track_parcel`-palvelun kautta."
+        "menu_options": {
+          "account": "Tili (automaattinen tuonti)",
+          "tracking": "Seurantakoodit"
+        }
+      },
+      "account": {
+        "title": "Määritä Nova Post -tili",
+        "description": "Valitse, missä Nova Post -tilisi on rekisteröity. Ukrainalainen tili seuraa saapuvia ja lähteviä lähetyksiään sekä tilin puhelinnumeroon ja sieltä lähetettyjä lähetyksiä, kun lähettäjä on luovuttanut ne; toisen maan tili seuraa saapuvia ja lähteviä lähetyksiään. Kumpikin vaihtoehto tarvitsee oman sivustonsa API-avaimen.",
+        "data": {
+          "region": "Tilin maa"
+        }
+      },
+      "api_key": {
+        "title": "Nova Post -API-avain",
+        "description": "Liitä Nova Post -tilisi API-avain. Luo se täällä: {api_key_url}",
+        "data": {
+          "api_key": "API-avain"
+        },
+        "data_description": {
+          "api_key": "Tallennetaan Home Assistantiin ja lähetetään vain Nova Postille."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nova Postin API-avain hylättiin",
+        "description": "Nova Post ei enää hyväksy tallennettua API-avainta. Liitä saman tilin toimiva avain. Luo se täällä: {api_key_url}",
+        "data": {
+          "api_key": "API-avain"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post on jo määritetty."
+      "already_configured": "Tämä Nova Post -keskitin tai -tili on jo määritetty.",
+      "reauth_successful": "Nova Postin todennus uusittiin onnistuneesti.",
+      "wrong_account": "Avain kuuluu toiselle Nova Post -tilille, tai Nova Post ei voi vahvistaa, että se on sama tili. Lisää se sen sijaan uutena merkintänä."
+    },
+    "error": {
+      "invalid_auth": "Nova Post hylkäsi tämän API-avaimen.",
+      "cannot_connect": "Nova Postiin ei saatu yhteyttä. Yritä uudelleen.",
+      "unknown": "Nova Post hyväksyi avaimen mutta ei kertonut, mille tilille se kuuluu. Yritä myöhemmin uudelleen.",
+      "wrong_region": "Tämä avain ei avaa Nova Poshtan Ukrainan API:a. Luo avain yllä olevasta linkistä tai aloita alusta ja valitse Muut maat (Nova Post).",
+      "wrong_region_reauth": "Tämä avain ei avaa Nova Poshtan Ukrainan API:a. Luo avain yllä olevasta linkistä."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Päivää",
         "parcels": "Pakettien määrä"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukraina (Nova Poshta)",
+        "international": "Muut maat (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Sisältö",
           "description": "Mitä paketissa on, omin sanoin. Tyhjä teksti tyhjentää sen."
+        },
+        "config_entry_id": {
+          "name": "Keskitin tai tili",
+          "description": "Nova Post -keskitin tai -tili, jolle arvo tallennetaan. Tarvitaan, kun niitä on useita eikä mikään vielä tunne koodia."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Paketti rekisteröitiin",
       "parcel_status_changed": "Paketin tila muuttui",
       "parcel_delivered": "Paketti toimitettiin",
-      "parcel_delivery_time_changed": "Paketin arvioitu toimitusaika muuttui"
+      "parcel_delivery_time_changed": "Paketin arvioitu toimitusaika muuttui",
+      "outgoing_parcel_status_changed": "Lähtevän paketin tila muuttui",
+      "outgoing_parcel_delivered": "Lähtevä paketti toimitettiin"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Toimitetut paketit",
         "unit_of_measurement": "pakettia"
       },
+      "outgoing_parcels": {
+        "name": "Lähtevät paketit",
+        "unit_of_measurement": "pakettia"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Lähtevät toimitetut paketit",
+        "unit_of_measurement": "pakettia"
+      },
       "last_update": {
         "name": "Viimeisin onnistunut päivitys"
       },
       "parcel": {
         "name": "Paketti {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Mikään Nova Post -keskitin tai -tili ei tunne tätä koodia. Valitse, mille se tallennetaan."
     }
   }
 }

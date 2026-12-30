@@ -1,22 +1,31 @@
-"""Services for the Nova Post parcel tracker integration.
+"""Services for Nova Post: the tracking hub's codes and the contents text.
 
-`nova_post.track_parcel` / `nova_post.untrack_parcel` let you add or remove a
-tracked parcel without opening the integration options — so a Lovelace button
-can start tracking a parcel straight from a dashboard. `nova_post.update_contents`
-sets or clears the text describing what is in a parcel, tracked or not.
+`nova_post.track_parcel` / `nova_post.untrack_parcel` add or remove a code on
+the keyless tracking hub without opening the integration options — so a
+Lovelace button can start tracking a parcel straight from a dashboard. They
+exist while the hub is loaded. `nova_post.update_contents` sets or clears the
+text describing what is in a parcel, tracked or not, on the hub or the
+account(s) that list the code.
 """
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 import voluptuous as vol
 
 from .config_flow import normalize_tracking_code, valid_tracking_code
-from .const import CONF_CONTENTS, CONF_PARCELS, CONF_TRACKING_CODE, DOMAIN
-from .contents import ContentsStore
+from .const import (
+    CONF_CONFIG_ENTRY_ID,
+    CONF_CONTENTS,
+    CONF_PARCELS,
+    CONF_TRACKING_CODE,
+    DOMAIN,
+)
+from .contents import ContentsStore, normalize_code
 
 SERVICE_TRACK_PARCEL = "track_parcel"
 SERVICE_UNTRACK_PARCEL = "untrack_parcel"
@@ -29,15 +38,39 @@ _TRACK_SCHEMA = vol.Schema(
     }
 )
 _UNTRACK_SCHEMA = vol.Schema({vol.Required(CONF_TRACKING_CODE): cv.string})
-_UPDATE_CONTENTS_SCHEMA = _TRACK_SCHEMA
+_UPDATE_CONTENTS_SCHEMA = _TRACK_SCHEMA.extend(
+    {vol.Optional(CONF_CONFIG_ENTRY_ID): cv.string}
+)
 
 
-def _resolve_entry(hass: HomeAssistant):
-    """Return the single Nova Post hub, or raise when it is not set up."""
-    entries = hass.config_entries.async_entries(DOMAIN)
-    if not entries:
-        raise ServiceValidationError("Nova Post is not set up")
-    return entries[0]
+def _is_hub(entry: ConfigEntry) -> bool:
+    """Whether an entry is the keyless tracking hub rather than an account."""
+    return CONF_API_KEY not in entry.data
+
+
+def _resolve_entry(hass: HomeAssistant) -> ConfigEntry:
+    """Return the tracking hub, never an account, or raise when it is not set up."""
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if _is_hub(entry):
+            return entry
+    raise ServiceValidationError("Nova Post is not set up")
+
+
+def _contents_key(entry: ConfigEntry, raw_code: str) -> str:
+    """Return the key a code's contents are stored under for this entry.
+
+    The hub keys its codes as the user types them, normalised like every
+    tracking code it is given. An account keys them as Nova Post lists them,
+    so the key is that listed number when the input names it (ignoring
+    spaces, dashes and case), else the input as the contents store keys it.
+    """
+    if _is_hub(entry):
+        return normalize_tracking_code(raw_code)
+    wanted = normalize_tracking_code(raw_code)
+    for code in sorted(entry.runtime_data.coordinator.known_codes):
+        if normalize_tracking_code(code) == wanted:
+            return code
+    return normalize_code(raw_code)
 
 
 def _loaded_coordinator(entry):
@@ -54,10 +87,13 @@ def _contents_store(entry) -> ContentsStore | None:
     return entry.runtime_data.coordinator.contents_store
 
 
-def async_setup_services(hass: HomeAssistant) -> None:
-    """Register the Nova Post services (idempotent)."""
-    if hass.services.has_service(DOMAIN, SERVICE_TRACK_PARCEL):
-        return
+def async_setup_services(hass: HomeAssistant, *, hub: bool = True) -> None:
+    """Register the Nova Post services (idempotent).
+
+    ``update_contents`` serves every entry; ``track_parcel`` and
+    ``untrack_parcel`` belong to the tracking hub, so an account entry passes
+    ``hub=False``.
+    """
 
     async def _track(call: ServiceCall) -> None:
         tracking_code = normalize_tracking_code(call.data[CONF_TRACKING_CODE])
@@ -105,37 +141,78 @@ def async_setup_services(hass: HomeAssistant) -> None:
             )
 
     async def _update_contents(call: ServiceCall) -> None:
-        tracking_code = normalize_tracking_code(call.data[CONF_TRACKING_CODE])
+        raw_code = call.data[CONF_TRACKING_CODE]
+        tracking_code = normalize_tracking_code(raw_code)
         if not valid_tracking_code(tracking_code):
             raise ServiceValidationError(
                 f"'{tracking_code}' is not a valid Nova Post tracking code"
             )
-        coordinator = _loaded_coordinator(_resolve_entry(hass))
-        if coordinator.contents_store.async_set(
-            tracking_code, call.data.get(CONF_CONTENTS)
-        ):
-            coordinator.async_reapply_contents()
+        loaded = [
+            entry
+            for entry in hass.config_entries.async_entries(DOMAIN)
+            if entry.state is ConfigEntryState.LOADED
+        ]
+        if not loaded:
+            raise ServiceValidationError("Nova Post is not loaded")
+        keys = {entry.entry_id: _contents_key(entry, raw_code) for entry in loaded}
+        if entry_id := call.data.get(CONF_CONFIG_ENTRY_ID):
+            targets = [entry for entry in loaded if entry.entry_id == entry_id]
+            if not targets:
+                raise ServiceValidationError(
+                    f"'{entry_id}' is not a loaded Nova Post entry"
+                )
+        elif len(loaded) == 1:
+            targets = loaded
+        else:
+            # A code can sit in two entries, so every entry that lists it gets
+            # the value; guessing an entry would write to the wrong one.
+            targets = [
+                entry
+                for entry in loaded
+                if keys[entry.entry_id] in entry.runtime_data.coordinator.known_codes
+            ]
+            if not targets:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="update_contents_entry_required",
+                )
+        for entry in targets:
+            coordinator = entry.runtime_data.coordinator
+            if coordinator.contents_store.async_set(
+                keys[entry.entry_id], call.data.get(CONF_CONTENTS)
+            ):
+                coordinator.async_reapply_contents()
 
-    hass.services.async_register(
-        DOMAIN, SERVICE_TRACK_PARCEL, _track, schema=_TRACK_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, SERVICE_UNTRACK_PARCEL, _untrack, schema=_UNTRACK_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_UPDATE_CONTENTS,
-        _update_contents,
-        schema=_UPDATE_CONTENTS_SCHEMA,
-    )
+    services = [(SERVICE_UPDATE_CONTENTS, _update_contents, _UPDATE_CONTENTS_SCHEMA)]
+    if hub:
+        services += [
+            (SERVICE_TRACK_PARCEL, _track, _TRACK_SCHEMA),
+            (SERVICE_UNTRACK_PARCEL, _untrack, _UNTRACK_SCHEMA),
+        ]
+    for service, handler, schema in services:
+        if not hass.services.has_service(DOMAIN, service):
+            hass.services.async_register(DOMAIN, service, handler, schema=schema)
 
 
-def async_unload_services(hass: HomeAssistant) -> None:
-    """Remove the Nova Post services (single-entry integration, so on unload)."""
-    for service in (
-        SERVICE_TRACK_PARCEL,
-        SERVICE_UNTRACK_PARCEL,
-        SERVICE_UPDATE_CONTENTS,
-    ):
+def async_unload_services(hass: HomeAssistant, unloading_entry: ConfigEntry) -> None:
+    """Remove the services no remaining loaded entry needs.
+
+    ``unloading_entry`` is excluded: HA still lists it, as loaded, while its
+    own ``async_unload_entry`` runs. The hub services go with the hub;
+    ``update_contents`` stays while any other entry is loaded, so unloading
+    one entry never takes a service from another.
+    """
+    others = [
+        entry
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        if entry.entry_id != unloading_entry.entry_id
+        and entry.state is ConfigEntryState.LOADED
+    ]
+    services = []
+    if not any(_is_hub(entry) for entry in others):
+        services += [SERVICE_TRACK_PARCEL, SERVICE_UNTRACK_PARCEL]
+    if not others:
+        services.append(SERVICE_UPDATE_CONTENTS)
+    for service in services:
         if hass.services.has_service(DOMAIN, service):
             hass.services.async_remove(DOMAIN, service)

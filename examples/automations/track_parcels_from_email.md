@@ -2,7 +2,7 @@
 
 Companion guide for [`track_parcels_from_email.yaml`](track_parcels_from_email.yaml): watch your mailbox(es) for shipping e-mails, extract the Nova Post tracking code, and register it with `nova_post.track_parcel` — fully automatic, no extra custom component required.
 
-Nova Post is a **code-based** carrier: it has no account inbox, so every parcel must be registered by its tracking code before the integration can follow it. This recipe automates exactly that step.
+On the **tracking-code hub**, every parcel must be registered by its tracking code before the integration can follow it. This recipe automates exactly that step. (With an account set up by API key, the parcels sent to your phone number appear by themselves once handed over; this recipe still helps for a parcel the account does not list.)
 
 **How it works, in one line:** the core [IMAP integration](https://www.home-assistant.io/integrations/imap/) fires an `imap_content` event for every new e-mail (including the body); the automation extracts the tracking code — a cheap regex first, an optional AI fallback for everything else — and calls `nova_post.track_parcel`.
 

@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Configurar Nova Post",
-        "description": "El seguimiento de Nova Post no necesita cuenta ni código postal: el hub se crea de inmediato. Añade paquetes después mediante las opciones de la integración o el servicio `nova_post.track_parcel`."
+        "menu_options": {
+          "account": "Cuenta (importación automática)",
+          "tracking": "Códigos de seguimiento"
+        }
+      },
+      "account": {
+        "title": "Configurar una cuenta de Nova Post",
+        "description": "Elige dónde está registrada tu cuenta de Nova Post. Una cuenta ucraniana sigue sus envíos entrantes y salientes y también los paquetes enviados a su número de teléfono o desde él, en cuanto el remitente los entrega; una cuenta de otro país sigue sus envíos entrantes y salientes. Cada opción necesita una clave API de su propio sitio.",
+        "data": {
+          "region": "País de la cuenta"
+        }
+      },
+      "api_key": {
+        "title": "Clave API de Nova Post",
+        "description": "Pega una clave API de tu cuenta de Nova Post. Créala aquí: {api_key_url}",
+        "data": {
+          "api_key": "Clave API"
+        },
+        "data_description": {
+          "api_key": "Se guarda en Home Assistant y solo se envía a Nova Post."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Clave API de Nova Post rechazada",
+        "description": "Nova Post ya no acepta la clave API guardada. Pega una clave válida de la misma cuenta. Créala aquí: {api_key_url}",
+        "data": {
+          "api_key": "Clave API"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post ya está configurado."
+      "already_configured": "Este concentrador o esta cuenta de Nova Post ya está configurado.",
+      "reauth_successful": "Nova Post se ha reautenticado correctamente.",
+      "wrong_account": "Esa clave pertenece a otra cuenta de Nova Post, o Nova Post no puede confirmar que sea la misma. Añádela como una entrada nueva."
+    },
+    "error": {
+      "invalid_auth": "Nova Post rechazó esta clave API.",
+      "cannot_connect": "No se pudo conectar con Nova Post. Inténtalo de nuevo.",
+      "unknown": "Nova Post aceptó la clave pero no indicó a qué cuenta pertenece. Inténtalo más tarde.",
+      "wrong_region": "Esta clave no abre la API ucraniana de Nova Poshta. Crea una clave en el enlace de arriba o empieza de nuevo y elige Otros países (Nova Post).",
+      "wrong_region_reauth": "Esta clave no abre la API ucraniana de Nova Poshta. Crea una clave en el enlace de arriba."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Días",
         "parcels": "Número de paquetes"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ucrania (Nova Poshta)",
+        "international": "Otros países (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Contenido",
           "description": "Lo que hay en el paquete, con tus propias palabras. Un texto vacío lo borra."
+        },
+        "config_entry_id": {
+          "name": "Concentrador o cuenta",
+          "description": "El concentrador o la cuenta de Nova Post para la que guardar esto. Necesario cuando hay varios configurados y ninguno conoce aún el código."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Se registró un paquete",
       "parcel_status_changed": "El estado de un paquete cambió",
       "parcel_delivered": "Se entregó un paquete",
-      "parcel_delivery_time_changed": "La hora de entrega prevista de un paquete cambió"
+      "parcel_delivery_time_changed": "La hora de entrega prevista de un paquete cambió",
+      "outgoing_parcel_status_changed": "El estado de un paquete saliente ha cambiado",
+      "outgoing_parcel_delivered": "Se ha entregado un paquete saliente"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Paquetes entregados",
         "unit_of_measurement": "paquetes"
       },
+      "outgoing_parcels": {
+        "name": "Paquetes salientes",
+        "unit_of_measurement": "paquetes"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Paquetes salientes entregados",
+        "unit_of_measurement": "paquetes"
+      },
       "last_update": {
         "name": "Última actualización correcta"
       },
       "parcel": {
         "name": "Paquete {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Ningún concentrador ni cuenta de Nova Post conoce este código. Elige para cuál guardarlo."
     }
   }
 }

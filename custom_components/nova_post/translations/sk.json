@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Nastaviť Nova Post",
-        "description": "Sledovanie Nova Post nevyžaduje účet ani PSČ — hub sa vytvorí okamžite. Zásielky potom pridáte cez možnosti integrácie alebo službu `nova_post.track_parcel`."
+        "menu_options": {
+          "account": "Účet (automatický import)",
+          "tracking": "Sledovacie kódy"
+        }
+      },
+      "account": {
+        "title": "Nastaviť účet Nova Post",
+        "description": "Zvoľte, kde je váš účet Nova Post zaregistrovaný. Ukrajinský účet sleduje svoje prichádzajúce a odchádzajúce zásielky a aj zásielky odoslané na jeho telefónne číslo alebo z neho, hneď ako ich odosielateľ odovzdá; účet v inej krajine sleduje svoje prichádzajúce a odchádzajúce zásielky. Každá možnosť potrebuje kľúč API zo svojho webu.",
+        "data": {
+          "region": "Krajina účtu"
+        }
+      },
+      "api_key": {
+        "title": "Kľúč API Nova Post",
+        "description": "Vložte kľúč API svojho účtu Nova Post. Vytvoríte ho tu: {api_key_url}",
+        "data": {
+          "api_key": "Kľúč API"
+        },
+        "data_description": {
+          "api_key": "Uloží sa v Home Assistante a posiela sa iba do Nova Post."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Kľúč API Nova Post bol odmietnutý",
+        "description": "Nova Post už neprijíma uložený kľúč API. Vložte funkčný kľúč toho istého účtu. Vytvoríte ho tu: {api_key_url}",
+        "data": {
+          "api_key": "Kľúč API"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post je už nastavené."
+      "already_configured": "Tento hub alebo účet Nova Post je už nastavený.",
+      "reauth_successful": "Overenie Nova Post prebehlo úspešne.",
+      "wrong_account": "Tento kľúč patrí k inému účtu Nova Post, alebo Nova Post nemôže potvrdiť, že ide o ten istý účet. Pridajte ho radšej ako nový záznam."
+    },
+    "error": {
+      "invalid_auth": "Nova Post tento kľúč API odmietla.",
+      "cannot_connect": "Nova Post sa nepodarilo kontaktovať. Skúste to znova.",
+      "unknown": "Nova Post kľúč prijala, ale neuviedla, ku ktorému účtu patrí. Skúste to neskôr.",
+      "wrong_region": "Tento kľúč neotvára ukrajinské API Nova Poshta. Vytvorte kľúč cez odkaz vyššie alebo začnite znova a zvoľte Iné krajiny (Nova Post).",
+      "wrong_region_reauth": "Tento kľúč neotvára ukrajinské API Nova Poshta. Vytvorte kľúč cez odkaz vyššie."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Dni",
         "parcels": "Počet zásielok"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukrajina (Nova Poshta)",
+        "international": "Iné krajiny (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Obsah",
           "description": "Čo je v balíku, vlastnými slovami. Prázdny text ho vymaže."
+        },
+        "config_entry_id": {
+          "name": "Hub alebo účet",
+          "description": "Hub alebo účet Nova Post, pre ktorý sa hodnota uloží. Potrebné, keď je ich nastavených viac a kód ešte žiadny nepozná."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Zásielka bola zaregistrovaná",
       "parcel_status_changed": "Stav zásielky sa zmenil",
       "parcel_delivered": "Zásielka bola doručená",
-      "parcel_delivery_time_changed": "Očakávaný čas doručenia zásielky sa zmenil"
+      "parcel_delivery_time_changed": "Očakávaný čas doručenia zásielky sa zmenil",
+      "outgoing_parcel_status_changed": "Stav odchádzajúcej zásielky sa zmenil",
+      "outgoing_parcel_delivered": "Odchádzajúca zásielka bola doručená"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Doručené zásielky",
         "unit_of_measurement": "zásielky"
       },
+      "outgoing_parcels": {
+        "name": "Odchádzajúce zásielky",
+        "unit_of_measurement": "zásielky"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Odchádzajúce doručené zásielky",
+        "unit_of_measurement": "zásielky"
+      },
       "last_update": {
         "name": "Posledná úspešná aktualizácia"
       },
       "parcel": {
         "name": "Zásielka {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Tento kód nepozná žiadny hub ani účet Nova Post. Vyberte ten, pre ktorý ho uložiť."
     }
   }
 }

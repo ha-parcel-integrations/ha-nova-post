@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Set up Nova Post",
-        "description": "Nova Post tracking needs no account or postal code — the hub is created right away. Add parcels afterwards via the integration options or the `nova_post.track_parcel` service."
+        "menu_options": {
+          "account": "Account (auto-import)",
+          "tracking": "Tracking codes"
+        }
+      },
+      "account": {
+        "title": "Set up a Nova Post account",
+        "description": "Choose where your Nova Post account is registered. A Ukrainian account follows its incoming and outgoing shipments and also the parcels sent to or from its phone number, once the sender has handed them over; an account in another country follows its incoming and outgoing shipments. Each option needs an API key from its own site.",
+        "data": {
+          "region": "Account country"
+        }
+      },
+      "api_key": {
+        "title": "Nova Post API key",
+        "description": "Paste an API key of your Nova Post account. Create one here: {api_key_url}",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "Kept in Home Assistant and only ever sent to Nova Post."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nova Post API key rejected",
+        "description": "Nova Post no longer accepts the stored API key. Paste a working key of the same account. Create one here: {api_key_url}",
+        "data": {
+          "api_key": "API key"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post is already set up."
+      "already_configured": "This Nova Post hub or account is already set up.",
+      "reauth_successful": "Nova Post was reauthenticated successfully.",
+      "wrong_account": "That key belongs to another Nova Post account, or Nova Post cannot confirm it is the same one. Add it as a new entry instead."
+    },
+    "error": {
+      "invalid_auth": "Nova Post rejected this API key.",
+      "cannot_connect": "Could not reach Nova Post. Please try again.",
+      "unknown": "Nova Post accepted the key but did not say which account it belongs to. Please try again later.",
+      "wrong_region": "This key does not open Nova Poshta's Ukrainian API. Create a key at the link above, or start again and choose Other countries (Nova Post).",
+      "wrong_region_reauth": "This key does not open Nova Poshta's Ukrainian API. Create a key at the link above."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Days",
         "parcels": "Number of parcels"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukraine (Nova Poshta)",
+        "international": "Other countries (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Contents",
           "description": "What is in the parcel, in your own words. An empty text clears it."
+        },
+        "config_entry_id": {
+          "name": "Hub or account",
+          "description": "The Nova Post hub or account to store this for. Needed when several are set up and none of them lists the code yet."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "A parcel was registered",
       "parcel_status_changed": "A parcel's status changed",
       "parcel_delivered": "A parcel was delivered",
-      "parcel_delivery_time_changed": "A parcel's expected delivery time changed"
+      "parcel_delivery_time_changed": "A parcel's expected delivery time changed",
+      "outgoing_parcel_status_changed": "An outgoing parcel's status changed",
+      "outgoing_parcel_delivered": "An outgoing parcel was delivered"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Delivered parcels",
         "unit_of_measurement": "parcels"
       },
+      "outgoing_parcels": {
+        "name": "Outgoing parcels",
+        "unit_of_measurement": "parcels"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Outgoing delivered parcels",
+        "unit_of_measurement": "parcels"
+      },
       "last_update": {
         "name": "Last successful update"
       },
       "parcel": {
         "name": "Parcel {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "No Nova Post hub or account lists this code. Choose the one to store it for."
     }
   }
 }

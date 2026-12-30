@@ -1,6 +1,7 @@
 """Constants for the Nova Post parcel tracker integration."""
 
 from enum import StrEnum
+from zoneinfo import ZoneInfo
 
 from homeassistant.const import Platform
 
@@ -44,27 +45,44 @@ KNOWN_CAPABILITIES = frozenset(
     }
 )
 
-# Which optional contract fields this carrier's API actually populates — feeds
-# the comparison table on the docs site. Keep in lockstep with
-# normalize_parcel() in parcels.py: everything not listed here comes back as a
-# literal None there.
+# Which optional contract fields each source actually populates — feeds the
+# comparison table on the docs site. Keep in lockstep with
+# tracking/parcels.py and account/parcels.py: everything not listed for a
+# source comes back as a literal None there.
 #
-# **2026-08-13: moved from getStatusDocuments to the /site/v.1.0/ REST
-# surface** on the strength of a real captured payload (TTN 12348). That
-# surface confirms
-# ``weight`` (kg), ``dimensions`` (cm), ``url`` (a real
-# constructible consumer deep link) and ``history`` (an ordered, geo-tagged
-# timeline) — everything the old surface lacked except delivery_window, which
-# comes along for free from ``scheduled_delivery_date``. The trade: this
-# surface's ``sender``/``recipient`` carry geography only, so ``sender``/
-# ``receiver`` stay ``None`` (the contract allows names only). They are not part
-# of ``KNOWN_CAPABILITIES``.
-CAPABILITIES = frozenset({"weight", "dimensions", "delivery_window", "url", "history"})
+# **Tracking** (the keyless hub): the ``/site/v.1.0/`` REST surface, confirmed
+# 2026-08-13 on a real captured payload (TTN 12348): ``weight`` (kg),
+# ``dimensions`` (cm), ``url``, ``history`` and ``delivery_window`` from
+# ``scheduled_delivery_date``. Its ``sender``/``recipient`` blocks carry
+# geography only, so ``sender``/``receiver`` stay ``None`` (the contract allows
+# names only); they are not part of ``KNOWN_CAPABILITIES`` anyway.
+#
+# **Account** (an API key): the item shape of ``/v.1.0/shipments/tracking`` was
+# seen live, but never for a parcel of the test account, and the documented
+# units (mm, grams) contradict the live values (cm, kg) — so weight and
+# dimensions stay pending, as do contents and the pickup point's name.
+CAPABILITIES_BY_VARIANT = {
+    "Tracking": frozenset(
+        {"weight", "dimensions", "delivery_window", "url", "history"}
+    ),
+    "Account": frozenset({"delivery_window", "url", "history"}),
+}
 
-# ``pickup_point`` is read from the ``division_name`` of a hop that mapped to
-# ``at_pickup_point`` (codes 7/8). No real parcel has reached that state yet,
-# so the name is unconfirmed.
-PENDING_CAPABILITIES: frozenset[str] = frozenset({"pickup_point"})
+# Fields not confirmed yet — the docs site shows them as "awaiting data".
+# Move a field into the declaration above once a real parcel shows it.
+# ``pickup_point`` is read from the division name of a hop that mapped to
+# ``at_pickup_point`` (codes 7/8); no real parcel has reached that state yet.
+PENDING_CAPABILITIES_BY_VARIANT = {
+    "Tracking": frozenset({"pickup_point"}),
+    "Account": frozenset({"weight", "dimensions", "pickup_point", "contents"}),
+}
+
+# The flat pair older consumers read: what any source confirms, and what is
+# still awaited without being confirmed by another source.
+CAPABILITIES = frozenset().union(*CAPABILITIES_BY_VARIANT.values())
+PENDING_CAPABILITIES: frozenset[str] = (
+    frozenset().union(*PENDING_CAPABILITIES_BY_VARIANT.values()) - CAPABILITIES
+)
 
 # The website's public tracking API (``/site/v.1.0/``), value-confirmed
 # 2026-08-13 against a real in-flight parcel.
@@ -91,6 +109,8 @@ TRACKING_API_URL = "https://api.novaposhta.ua/site/v.1.0/shipments/tracking/{ttn
 # Fixed to English: a language or country Nova Post has no site for answers 404,
 # so the ``{language}-{country}`` part is not built from Home Assistant's own.
 TRACKING_URL_TEMPLATE = "https://novapost.com/en-pl/tracking/{ttn}"
+# The same page on the Ukrainian site, for an account in Ukraine.
+UKRAINE_TRACKING_URL_TEMPLATE = "https://novaposhta.ua/tracking/{ttn}"
 
 # Tracked parcels live in the config entry options as a list of
 # ``{tracking_code}`` dicts — this carrier has no account or parcel feed, so the
@@ -143,3 +163,77 @@ DEFAULT_INCLUDE_HISTORY = False
 # Cap each parcel's history to the most recent N events so the attribute stays
 # well under HA's ~16 KB state-attribute limit.
 HISTORY_MAX_EVENTS = 20
+
+# ---------------------------------------------------------------------------
+# Account entries (an API key)
+# ---------------------------------------------------------------------------
+
+# An account entry is told apart from the hub by the API key in its data.
+# The user picks the API it uses: ``ukraine`` (Nova Poshta: the Ukrainian
+# by-phone lists plus the international ones) or ``international`` (Nova Post
+# outside Ukraine: the international API only). Never changed after setup.
+CONF_REGION = "region"
+REGION_UKRAINE = "ukraine"
+REGION_INTERNATIONAL = "international"
+REGIONS = (REGION_UKRAINE, REGION_INTERNATIONAL)
+# The ids the key was validated against are stored next to it: reauth may only
+# swap the key for one that proves the same account. The client id comes from
+# the JWT: ``client_<cid>`` when ``cid`` is filled (an account outside
+# Ukraine: the same in every token, while its ``ref`` changes with each one),
+# else ``ref_<ref>`` (a Ukrainian account: empty ``cid``, stable ``ref``).
+CONF_COUNTERPARTY_REF = "counterparty_ref"
+CONF_CLIENT_ID = "client_id"
+ACCOUNT_ID_CLIENT_PREFIX = "client_"
+ACCOUNT_ID_REF_PREFIX = "ref_"
+# A Ukrainian entry's unique id is ``counterparty_<Ref>``, an international
+# one's its client id: neither can collide with the hub's ``nova_post``.
+ACCOUNT_ID_COUNTERPARTY_PREFIX = "counterparty_"
+# The device name of every account (never its entry title, which carries a
+# piece of the id and only tells entries apart in the integration's list).
+ACCOUNT_TITLE = "Nova Post account"
+ACCOUNT_REGION_TITLES = {
+    REGION_UKRAINE: "Nova Post Ukraine",
+    REGION_INTERNATIONAL: "Nova Post international",
+}
+
+# ``update_contents`` picks one entry with this optional field.
+CONF_CONFIG_ENTRY_ID = "config_entry_id"
+
+# Where an account creates an API key. International: the page takes a
+# ``{language}-{country}`` tag, ``en-pl`` when Home Assistant lacks either
+# part. Ukraine: the business cabinet.
+API_KEY_URL_TEMPLATE = "https://my.novapost.com/#/{locale}/api-keys"
+API_KEY_DEFAULT_LOCALE = "en-pl"
+UKRAINE_API_KEY_URL = "https://new.novaposhta.ua/dashboard/settings/developers"
+
+# The international API: the key buys a JWT, the JWT opens the data routes.
+ACCOUNT_AUTH_URL = "https://api.novapost.com/v.1.0/clients/authorization"
+# Always asked with ``types[]=incoming`` or ``types[]=outgoing``: a filter Nova
+# Post documents for v.2.0 only, without its values. Confirmed live with both a Ukrainian and an
+# international key (an unknown value answers 422 about ``types``), but never
+# yet with a real parcel. Whether the unfiltered list mixes both
+# directions is unknown, so it is never asked.
+# Only this route has a v.2.0, which renames keys: ``last_page`` in
+# ``async_get_shipments``, the block ``_online_tracking`` reads and the status
+# key in ``diagnostics.py`` change with this URL.
+ACCOUNT_SHIPMENTS_URL = "https://api.novapost.com/v.1.0/shipments"
+ACCOUNT_TRACKING_URL = "https://api.novapost.com/v.1.0/shipments/tracking"
+# The Ukrainian JSON API: the key travels in the request body.
+UKRAINE_API_URL = "https://api.novaposhta.ua/v2.0/json/"
+
+# Every request carries its own timeout.
+REQUEST_TIMEOUT_SECONDS = 30
+# A JWT lives an hour; it is renewed this long before it runs out.
+JWT_RENEW_MARGIN_SECONDS = 300
+JWT_DEFAULT_LIFETIME_SECONDS = 3600
+
+# The account lists are read this far back, a page of this size at a time, and
+# at most this many pages per list and poll.
+LIST_WINDOW_DAYS = 180
+LIST_PAGE_SIZE = 100
+LIST_MAX_PAGES = 5
+# Tracking details are asked for this many numbers per request.
+TRACKING_BATCH_SIZE = 20
+
+# The Ukrainian API gives local times without an offset.
+CARRIER_TZ = ZoneInfo("Europe/Kyiv")

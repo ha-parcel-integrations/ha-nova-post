@@ -3,7 +3,9 @@
 from datetime import UTC, date, datetime
 from unittest.mock import MagicMock
 
+from custom_components.nova_post.account.parcels import Listing, normalize_parcel
 from custom_components.nova_post.calendar import NovaPostDeliveriesCalendar
+from tests.account.payloads import IN_A, item, row
 
 
 def _entry(entry_id: str = "e1") -> MagicMock:
@@ -152,3 +154,14 @@ def test_a_moment_stretched_to_end_of_day_stays_timed():
         ]
     )
     assert isinstance(cal._events()[0].start, datetime)
+
+
+async def test_an_account_date_only_estimate_is_an_all_day_event(hass):
+    """A date-only international ETA covers the whole local day."""
+    await hass.config.async_set_time_zone("Europe/Warsaw")
+    parcel = normalize_parcel(
+        Listing(IN_A, {"incoming": row(IN_A)}), item(IN_A, scheduledDate="2026-12-30")
+    )
+    event = _cal([parcel])._events()[0]
+    assert event.start == date(2026, 12, 30)
+    assert event.end == date(2026, 12, 31)

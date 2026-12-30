@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Nova Post beállítása",
-        "description": "A Nova Post nyomon követéshez nincs szükség fiókra vagy irányítószámra — a hub azonnal létrejön. A csomagokat ezután az integráció beállításain vagy a `nova_post.track_parcel` szolgáltatáson keresztül adhatod hozzá."
+        "menu_options": {
+          "account": "Fiók (automatikus importálás)",
+          "tracking": "Követési kódok"
+        }
+      },
+      "account": {
+        "title": "Nova Post-fiók beállítása",
+        "description": "Válaszd ki, hol van regisztrálva a Nova Post-fiókod. Egy ukrajnai fiók követi a beérkező és kimenő küldeményeit, valamint a telefonszámára és onnan küldött csomagokat, amint a feladó átadta őket; egy másik országbeli fiók a beérkező és kimenő küldeményeit követi. Mindkét lehetőséghez a saját oldaláról származó API-kulcs kell.",
+        "data": {
+          "region": "A fiók országa"
+        }
+      },
+      "api_key": {
+        "title": "Nova Post API-kulcs",
+        "description": "Illeszd be a Nova Post-fiókod egyik API-kulcsát. Itt hozhatsz létre egyet: {api_key_url}",
+        "data": {
+          "api_key": "API-kulcs"
+        },
+        "data_description": {
+          "api_key": "A Home Assistantban marad, és csak a Nova Postnak küldjük el."
+        }
+      },
+      "reauth_confirm": {
+        "title": "A Nova Post elutasította az API-kulcsot",
+        "description": "A Nova Post már nem fogadja el a mentett API-kulcsot. Illeszd be ugyanannak a fióknak egy működő kulcsát. Itt hozhatsz létre egyet: {api_key_url}",
+        "data": {
+          "api_key": "API-kulcs"
+        }
       }
     },
     "abort": {
-      "already_configured": "A Nova Post már be van állítva."
+      "already_configured": "Ez a Nova Post-központ vagy -fiók már be van állítva.",
+      "reauth_successful": "A Nova Post újbóli hitelesítése sikerült.",
+      "wrong_account": "Ez a kulcs egy másik Nova Post-fiókhoz tartozik, vagy a Nova Post nem tudja megerősíteni, hogy ugyanarról a fiókról van szó. Add hozzá inkább új bejegyzésként."
+    },
+    "error": {
+      "invalid_auth": "A Nova Post elutasította ezt az API-kulcsot.",
+      "cannot_connect": "A Nova Post nem érhető el. Próbáld újra.",
+      "unknown": "A Nova Post elfogadta a kulcsot, de nem közölte, melyik fiókhoz tartozik. Próbáld újra később.",
+      "wrong_region": "Ez a kulcs nem nyitja meg a Nova Poshta ukrajnai API-ját. Hozz létre kulcsot a fenti linken, vagy kezdd újra, és válaszd a Más országok (Nova Post) lehetőséget.",
+      "wrong_region_reauth": "Ez a kulcs nem nyitja meg a Nova Poshta ukrajnai API-ját. Hozz létre kulcsot a fenti linken."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Nap",
         "parcels": "Csomagok száma"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukrajna (Nova Poshta)",
+        "international": "Más országok (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Tartalom",
           "description": "Mi van a csomagban, saját szavaiddal. Az üres szöveg törli."
+        },
+        "config_entry_id": {
+          "name": "Központ vagy fiók",
+          "description": "A Nova Post-központ vagy -fiók, amelyhez az érték mentésre kerül. Akkor kell, ha több is be van állítva, és egyik sem ismeri még a kódot."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Egy csomagot regisztráltak",
       "parcel_status_changed": "Egy csomag állapota megváltozott",
       "parcel_delivered": "Egy csomagot kézbesítettek",
-      "parcel_delivery_time_changed": "Egy csomag várható kézbesítési ideje megváltozott"
+      "parcel_delivery_time_changed": "Egy csomag várható kézbesítési ideje megváltozott",
+      "outgoing_parcel_status_changed": "Egy feladott csomag állapota megváltozott",
+      "outgoing_parcel_delivered": "Egy feladott csomag kézbesítve lett"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Kézbesített csomagok",
         "unit_of_measurement": "csomag"
       },
+      "outgoing_parcels": {
+        "name": "Feladott csomagok",
+        "unit_of_measurement": "csomag"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Feladott kézbesített csomagok",
+        "unit_of_measurement": "csomag"
+      },
       "last_update": {
         "name": "Utolsó sikeres frissítés"
       },
       "parcel": {
         "name": "Csomag {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Egyik Nova Post-központ vagy -fiók sem ismeri ezt a kódot. Válaszd ki, melyikhez mentsük."
     }
   }
 }

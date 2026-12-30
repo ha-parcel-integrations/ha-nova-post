@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Nova Post einrichten",
-        "description": "Für die Nova Post-Sendungsverfolgung sind kein Konto und keine Postleitzahl erforderlich – der Hub wird sofort erstellt. Pakete fügst du anschließend über die Integrationsoptionen oder den Dienst `nova_post.track_parcel` hinzu."
+        "menu_options": {
+          "account": "Konto (automatischer Import)",
+          "tracking": "Tracking-Codes"
+        }
+      },
+      "account": {
+        "title": "Nova-Post-Konto einrichten",
+        "description": "Wähle, wo dein Nova-Post-Konto registriert ist. Ein ukrainisches Konto verfolgt seine eingehenden und ausgehenden Sendungen und außerdem die Sendungen an seine Telefonnummer und von ihr, sobald der Absender sie übergeben hat; ein Konto in einem anderen Land verfolgt seine eingehenden und ausgehenden Sendungen. Jede Option braucht einen API-Schlüssel von ihrer eigenen Website.",
+        "data": {
+          "region": "Land des Kontos"
+        }
+      },
+      "api_key": {
+        "title": "Nova-Post-API-Schlüssel",
+        "description": "Füge einen API-Schlüssel deines Nova-Post-Kontos ein. Erstellen kannst du ihn hier: {api_key_url}",
+        "data": {
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Wird in Home Assistant gespeichert und nur an Nova Post gesendet."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nova-Post-API-Schlüssel abgelehnt",
+        "description": "Nova Post akzeptiert den gespeicherten API-Schlüssel nicht mehr. Füge einen gültigen Schlüssel desselben Kontos ein. Erstellen kannst du ihn hier: {api_key_url}",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post ist bereits eingerichtet."
+      "already_configured": "Dieser Nova-Post-Hub oder dieses Konto ist bereits eingerichtet.",
+      "reauth_successful": "Nova Post wurde erfolgreich erneut authentifiziert.",
+      "wrong_account": "Dieser Schlüssel gehört zu einem anderen Nova-Post-Konto, oder Nova Post kann nicht bestätigen, dass es dasselbe ist. Füge ihn stattdessen als neuen Eintrag hinzu."
+    },
+    "error": {
+      "invalid_auth": "Nova Post hat diesen API-Schlüssel abgelehnt.",
+      "cannot_connect": "Nova Post konnte nicht erreicht werden. Bitte erneut versuchen.",
+      "unknown": "Nova Post hat den Schlüssel akzeptiert, aber nicht angegeben, zu welchem Konto er gehört. Bitte später erneut versuchen.",
+      "wrong_region": "Dieser Schlüssel öffnet die ukrainische API von Nova Poshta nicht. Erstelle einen Schlüssel über den Link oben oder fange neu an und wähle „Andere Länder (Nova Post)“.",
+      "wrong_region_reauth": "Dieser Schlüssel öffnet die ukrainische API von Nova Poshta nicht. Erstelle einen Schlüssel über den Link oben."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Tage",
         "parcels": "Anzahl Pakete"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukraine (Nova Poshta)",
+        "international": "Andere Länder (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Inhalt",
           "description": "Was im Paket ist, in deinen eigenen Worten. Ein leerer Text löscht ihn."
+        },
+        "config_entry_id": {
+          "name": "Hub oder Konto",
+          "description": "Der Nova-Post-Hub oder das Konto, für das dies gespeichert wird. Nötig, wenn mehrere eingerichtet sind und noch keiner den Code kennt."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Ein Paket wurde registriert",
       "parcel_status_changed": "Der Status eines Pakets hat sich geändert",
       "parcel_delivered": "Ein Paket wurde zugestellt",
-      "parcel_delivery_time_changed": "Die voraussichtliche Zustellzeit eines Pakets hat sich geändert"
+      "parcel_delivery_time_changed": "Die voraussichtliche Zustellzeit eines Pakets hat sich geändert",
+      "outgoing_parcel_status_changed": "Der Status einer ausgehenden Sendung hat sich geändert",
+      "outgoing_parcel_delivered": "Eine ausgehende Sendung wurde zugestellt"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Zugestellte Pakete",
         "unit_of_measurement": "Pakete"
       },
+      "outgoing_parcels": {
+        "name": "Ausgehende Pakete",
+        "unit_of_measurement": "Pakete"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Ausgehende zugestellte Pakete",
+        "unit_of_measurement": "Pakete"
+      },
       "last_update": {
         "name": "Letzte erfolgreiche Aktualisierung"
       },
       "parcel": {
         "name": "Paket {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Kein Nova-Post-Hub und kein Konto kennt diesen Code. Wähle, wofür er gespeichert werden soll."
     }
   }
 }

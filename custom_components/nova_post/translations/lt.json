@@ -4,11 +4,47 @@
     "step": {
       "user": {
         "title": "Nustatyti Nova Post",
-        "description": "Nova Post sekimui nereikia paskyros ar pašto kodo — centras sukuriamas iš karto. Siuntinius pridėsite vėliau per integracijos parinktis arba paslaugą `nova_post.track_parcel`."
+        "menu_options": {
+          "account": "Paskyra (automatinis importavimas)",
+          "tracking": "Sekimo kodai"
+        }
+      },
+      "account": {
+        "title": "Nustatyti Nova Post paskyrą",
+        "description": "Pasirinkite, kur užregistruota jūsų Nova Post paskyra. Ukrainos paskyra seka savo gaunamas ir siunčiamas siuntas, taip pat siuntas į jos telefono numerį ir iš jo, kai tik siuntėjas jas perduoda; kitos šalies paskyra seka savo gaunamas ir siunčiamas siuntas. Kiekvienai parinkčiai reikia API rakto iš jos svetainės.",
+        "data": {
+          "region": "Paskyros šalis"
+        }
+      },
+      "api_key": {
+        "title": "Nova Post API raktas",
+        "description": "Įklijuokite savo Nova Post paskyros API raktą. Jį susikurkite čia: {api_key_url}",
+        "data": {
+          "api_key": "API raktas"
+        },
+        "data_description": {
+          "api_key": "Laikomas Home Assistant ir siunčiamas tik Nova Post."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nova Post API raktas atmestas",
+        "description": "Nova Post nebepriima išsaugoto API rakto. Įklijuokite veikiantį tos pačios paskyros raktą. Jį susikurkite čia: {api_key_url}",
+        "data": {
+          "api_key": "API raktas"
+        }
       }
     },
     "abort": {
-      "already_configured": "Nova Post jau sukonfigūruota."
+      "already_configured": "Šis Nova Post centras arba paskyra jau nustatyti.",
+      "reauth_successful": "Nova Post pakartotinai autentifikuotas sėkmingai.",
+      "wrong_account": "Šis raktas priklauso kitai Nova Post paskyrai arba Nova Post negali patvirtinti, kad tai ta pati paskyra. Pridėkite jį kaip naują įrašą."
+    },
+    "error": {
+      "invalid_auth": "Nova Post atmetė šį API raktą.",
+      "cannot_connect": "Nepavyko susisiekti su Nova Post. Bandykite dar kartą.",
+      "unknown": "Nova Post priėmė raktą, bet nenurodė, kuriai paskyrai jis priklauso. Bandykite vėliau.",
+      "wrong_region": "Šis raktas neatveria Nova Poshta Ukrainos API. Susikurkite raktą aukščiau esančioje nuorodoje arba pradėkite iš naujo ir pasirinkite Kitos šalys (Nova Post).",
+      "wrong_region_reauth": "Šis raktas neatveria Nova Poshta Ukrainos API. Susikurkite raktą aukščiau esančioje nuorodoje."
     }
   },
   "options": {
@@ -78,6 +114,12 @@
         "days": "Dienos",
         "parcels": "Siuntų skaičius"
       }
+    },
+    "region": {
+      "options": {
+        "ukraine": "Ukraina (Nova Poshta)",
+        "international": "Kitos šalys (Nova Post)"
+      }
     }
   },
   "services": {
@@ -116,6 +158,10 @@
         "contents": {
           "name": "Turinys",
           "description": "Kas yra siuntoje, savais žodžiais. Tuščias tekstas jį ištrina."
+        },
+        "config_entry_id": {
+          "name": "Centras arba paskyra",
+          "description": "Nova Post centras arba paskyra, kuriai reikšmė išsaugoma. Reikalinga, kai jų nustatyta keletas ir nė vienas dar nežino kodo."
         }
       }
     }
@@ -125,7 +171,9 @@
       "parcel_registered": "Siuntinys užregistruotas",
       "parcel_status_changed": "Siuntinio būsena pasikeitė",
       "parcel_delivered": "Siuntinys pristatytas",
-      "parcel_delivery_time_changed": "Numatomas siuntinio pristatymo laikas pasikeitė"
+      "parcel_delivery_time_changed": "Numatomas siuntinio pristatymo laikas pasikeitė",
+      "outgoing_parcel_status_changed": "Išsiunčiamos siuntos būsena pasikeitė",
+      "outgoing_parcel_delivered": "Išsiunčiama siunta buvo pristatyta"
     }
   },
   "entity": {
@@ -159,12 +207,25 @@
         "name": "Pristatytos siuntos",
         "unit_of_measurement": "siuntos"
       },
+      "outgoing_parcels": {
+        "name": "Išsiunčiamos siuntos",
+        "unit_of_measurement": "siuntos"
+      },
+      "outgoing_delivered_parcels": {
+        "name": "Pristatytos išsiunčiamos siuntos",
+        "unit_of_measurement": "siuntos"
+      },
       "last_update": {
         "name": "Paskutinis sėkmingas atnaujinimas"
       },
       "parcel": {
         "name": "Siunta {barcode}"
       }
+    }
+  },
+  "exceptions": {
+    "update_contents_entry_required": {
+      "message": "Nė vienas Nova Post centras ar paskyra nežino šio kodo. Pasirinkite, kuriam jį išsaugoti."
     }
   }
 }
