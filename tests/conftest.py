@@ -5,6 +5,7 @@ import sys
 import pytest
 from pytest_homeassistant_custom_component.plugins import hass  # noqa: F401
 
+from custom_components.nova_post import shared as parcels_shared
 from custom_components.nova_post.tracking import parcels
 
 
@@ -29,7 +30,7 @@ def reset_one_shot_warnings():
     mechanism) were removed in the 2026-08-13 surface move; replaced by
     ``_schema_drift_logged`` and ``_delivered_at_inferred_logged``.
     """
-    parcels._unmapped_statuses_logged.clear()
+    parcels_shared._unmapped_statuses_logged.clear()
     parcels._schema_drift_logged = False
     parcels._delivered_at_inferred_logged = False
 

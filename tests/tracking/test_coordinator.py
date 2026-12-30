@@ -24,16 +24,16 @@ from custom_components.nova_post.const import (
     STAGGER_MINUTES,
     ParcelStatus,
 )
-from custom_components.nova_post.tracking.client import NovaPostApiError
-from custom_components.nova_post.tracking.coordinator import (
+from custom_components.nova_post.shared import (
     _ANCHOR_SLACK,
-    NovaPostCoordinator,
     _hottest_tier_minutes,
     _in_quiet_window,
     _next_anchor,
     _next_update_interval,
     _stagger_minutes,
 )
+from custom_components.nova_post.tracking.client import NovaPostApiError
+from custom_components.nova_post.tracking.coordinator import NovaPostCoordinator
 from tests.payloads import (
     ACTIVE_CODE,
     DELIVERED_CODE,

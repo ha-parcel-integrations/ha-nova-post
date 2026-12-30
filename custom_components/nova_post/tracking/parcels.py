@@ -26,169 +26,23 @@ candidate, not a confirmed one) and an unrecognised status code.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
-from datetime import UTC, date, datetime, time, timedelta, tzinfo
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.util import dt as dt_util
 
-from ..const import (
-    CONF_DELIVERED_FILTER_AMOUNT,
-    CONF_DELIVERED_FILTER_TYPE,
-    DEFAULT_DELIVERED_FILTER_AMOUNT,
-    DEFAULT_DELIVERED_FILTER_TYPE,
-    HISTORY_MAX_EVENTS,
-    TRACKING_URL_TEMPLATE,
-    ParcelStatus,
+from ..const import HISTORY_MAX_EVENTS, TRACKING_URL_TEMPLATE, ParcelStatus
+from ..shared import (
+    _RECEIVED_CODES,
+    _STATUS_MAP,
+    NEW_ISSUE_URL,
+    is_pickup,
+    map_parcel_status,
+    planned_for_status,
+    planned_window,
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-# Where users report a status we do not map yet. Rewritten by the bootstrap
-# script; it must point at the carrier's own repo so the log line is
-# copy-pasteable straight into a new issue.
-#
-# The ``?template=`` parameter matters: without it the link opens a blank form,
-# and the report comes back missing the version and the log line we need.
-NEW_ISSUE_URL = (
-    "https://github.com/ha-parcel-integrations/ha-nova-post/issues/new"
-    "?template=unrecognised_status.yml"
-)
-
-# ``tracking[].code`` → canonical ParcelStatus. Nova Post's own published
-# 57-code status table is the authority — the app's independent 18-category
-# bucketing corroborates it, in particular the trap that matters most: the
-# carrier's own "Delivered" wording (codes 7/8) means *arrived at the branch
-# or locker*, not handed over. That is ``at_pickup_point`` here; the carrier's
-# word for actually handed over is "Received" (9/10/11/106), mapped to
-# ``delivered``. Neither the published table nor the app's bucketing is a
-# superset of the other, so codes only the app knows (3, 44, 107, 124, 129) are
-# mapped from its bucketing — an unmapped code still falls back to ``unknown``
-# with a one-shot warning, same as every other suite carrier.
-_STATUS_MAP: dict[str, ParcelStatus] = {
-    "1": ParcelStatus.REGISTERED,  # Ready to send
-    "2": ParcelStatus.PROBLEM,  # Deleted
-    "3": ParcelStatus.PROBLEM,  # Lost
-    "4": ParcelStatus.IN_TRANSIT,  # Accepted for sending
-    "5": ParcelStatus.IN_TRANSIT,  # Sent from the sender's division
-    "6": ParcelStatus.IN_TRANSIT,  # Arrived in the recipient's city
-    "7": ParcelStatus.AT_PICKUP_POINT,  # Arrived at the division
-    "8": ParcelStatus.AT_PICKUP_POINT,  # Arrived at the Postomat
-    "9": ParcelStatus.DELIVERED,  # Closed
-    "10": ParcelStatus.DELIVERED,  # Closed, money transfer sent to sender
-    "11": ParcelStatus.DELIVERED,  # Closed, sender received the money transfer
-    "12": ParcelStatus.IN_TRANSIT,  # Nova Post is putting the shipment together
-    "13": ParcelStatus.IN_TRANSIT,  # Arrival at transit sorting centre
-    "16": ParcelStatus.IN_TRANSIT,  # Departure from transit sorting centre
-    "17": ParcelStatus.IN_TRANSIT,  # Transit-warehouse arrival (carrier: unused)
-    "19": ParcelStatus.IN_TRANSIT,  # Transit-warehouse departure (carrier: unused)
-    "30": ParcelStatus.IN_TRANSIT,  # Arrived at customs terminal
-    "31": ParcelStatus.IN_TRANSIT,  # Departed from customs terminal
-    "41": ParcelStatus.IN_TRANSIT,  # In the sender's city
-    "44": ParcelStatus.IN_TRANSIT,  # On the way
-    "99": ParcelStatus.PROBLEM,  # Delivery to Postomat impossible
-    "101": ParcelStatus.OUT_FOR_DELIVERY,  # Uploaded to the courier
-    "102": ParcelStatus.RETURNING,  # Returns (sender ordered a return)
-    "103": ParcelStatus.RETURNING,  # Refusal of shipment
-    "104": ParcelStatus.IN_TRANSIT,  # Redirecting
-    "105": ParcelStatus.PROBLEM,  # Utilization
-    "106": ParcelStatus.DELIVERED,  # Received; return-shipment docs created
-    "107": ParcelStatus.AT_PICKUP_POINT,  # Arrived, waiting for collection
-    "110": ParcelStatus.IN_TRANSIT,  # Transferred to temporary storage
-    "111": ParcelStatus.PROBLEM,  # Failed delivery attempt
-    "112": ParcelStatus.IN_TRANSIT,  # Delivery date postponed
-    "113": ParcelStatus.PROBLEM,  # Storage period expired
-    "114": ParcelStatus.IN_TRANSIT,  # Customs: awaiting clearance
-    "115": ParcelStatus.IN_TRANSIT,  # Arrived at customs terminal
-    "116": ParcelStatus.PROBLEM,  # Broker refusal — under resolution
-    "117": ParcelStatus.PROBLEM,  # Cargo not found or lost (customs)
-    "118": ParcelStatus.PROBLEM,  # Forbidden content — delivery impossible
-    "119": ParcelStatus.IN_TRANSIT,  # Customs: clearance in progress
-    "120": ParcelStatus.IN_TRANSIT,  # Customs: clearance completed
-    "121": ParcelStatus.IN_TRANSIT,  # Sent to destination city after customs
-    "122": ParcelStatus.IN_TRANSIT,  # Customs: preparing documents
-    "123": ParcelStatus.PROBLEM,  # Awaiting information from the recipient
-    "124": ParcelStatus.PROBLEM,  # Lost
-    "125": ParcelStatus.IN_TRANSIT,  # Customs: verifying
-    "126": ParcelStatus.IN_TRANSIT,  # Customs: document processing
-    "127": ParcelStatus.IN_TRANSIT,  # Customs: document processing
-    "128": ParcelStatus.IN_TRANSIT,  # Customs: document processing
-    "129": ParcelStatus.RETURNING,  # Refused
-    "130": ParcelStatus.PROBLEM,  # Import prohibited by customs
-    "131": ParcelStatus.RETURNING,  # Return of uncleared cargo
-    "132": ParcelStatus.RETURNING,  # Preparing for return
-    "133": ParcelStatus.PROBLEM,  # Client communication re: customs comment
-    "134": ParcelStatus.IN_TRANSIT,  # Handed to the customs broker
-    "135": ParcelStatus.IN_TRANSIT,  # Placed in storage area
-    "138": ParcelStatus.PROBLEM,  # Delay: incorrect recipient information
-    "141": ParcelStatus.PROBLEM,  # Storage period expired
-    "144": ParcelStatus.PROBLEM,  # Storage period expired
-    "149": ParcelStatus.IN_TRANSIT,  # In storage
-    "155": ParcelStatus.PROBLEM,  # Transferred for disposal
-    "197": ParcelStatus.IN_TRANSIT,  # Customs inspection
-    "198": ParcelStatus.IN_TRANSIT,  # Customs inspection
-    "199": ParcelStatus.IN_TRANSIT,  # Customs: clearance stage
-    "999": ParcelStatus.UNKNOWN,  # Undetermined — the carrier's own catch-all
-}
-
-# "Received" bucket — the carrier's own word for actually handed over, as
-# opposed to merely arrived and waiting. Used both by the status map above and
-# by ``_delivered_at`` below to find which hop was the delivery itself.
-_RECEIVED_CODES = frozenset({"9", "10", "11", "106"})
-
-# Status codes we have already warned about, so each unmapped one is logged
-# only once per HA session instead of on every poll.
-_unmapped_statuses_logged: set[str] = set()
-
-
-def _warn_unmapped_status(code: str) -> None:
-    """Log an unmapped carrier status once, with a copy-paste issue link."""
-    if code in _unmapped_statuses_logged:
-        return
-    _unmapped_statuses_logged.add(code)
-    _LOGGER.warning(
-        "Unrecognised Nova Post tracking code — help us map it. Open an issue "
-        "and paste this line: %s\n  code=%s → reported as 'unknown'",
-        NEW_ISSUE_URL,
-        code,
-    )
-
-
-def map_parcel_status(code: str | None) -> ParcelStatus:
-    """Map a Nova Post ``tracking[].code`` to a canonical :class:`ParcelStatus`.
-
-    ``None`` (no scan yet, or a not-yet-fetched placeholder) reports
-    ``unknown`` silently; an unrecognised code reports ``unknown`` with a
-    one-shot warning. Map on the numeric ``code`` only — never on
-    ``event_name``, the human-readable text paired with it, which is localised.
-    """
-    if not code:
-        return ParcelStatus.UNKNOWN
-    mapped = _STATUS_MAP.get(code)
-    if mapped is not None:
-        return mapped
-    _warn_unmapped_status(code)
-    return ParcelStatus.UNKNOWN
-
-
-def parse_iso(value: str | None) -> datetime | None:
-    """Parse an ISO 8601 string to an aware datetime, or ``None`` on failure.
-
-    Naive values are treated as UTC so a list always sorts without crashing on
-    a mixed set.
-    """
-    if not value:
-        return None
-    try:
-        parsed = datetime.fromisoformat(str(value))
-    except ValueError:
-        return None
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=UTC)
-    return parsed
-
 
 # ---------------------------------------------------------------------------
 # Self-reporting (see .github/CONVENTIONS.md § Unconfirmed data)
@@ -379,108 +233,6 @@ def _dimensions(parcels: Any) -> dict | None:
     }
 
 
-def _moment(value: Any, zone: tzinfo) -> tuple[datetime, bool, str] | None:
-    """Return ``(aware datetime, date_only, text)`` for a carrier time, or ``None``.
-
-    A naive time or a bare date gets ``zone``; an aware time keeps its offset
-    and, when it came in as a string, its own spelling.
-    """
-    if isinstance(value, datetime):
-        parsed = value
-    elif isinstance(value, date):
-        moment = datetime.combine(value, time.min, tzinfo=zone)
-        return moment, True, moment.isoformat()
-    elif isinstance(value, str) and value:
-        try:
-            if len(value) == 10:
-                moment = datetime.combine(
-                    date.fromisoformat(value), time.min, tzinfo=zone
-                )
-                return moment, True, moment.isoformat()
-            parsed = datetime.fromisoformat(value)
-        except ValueError:
-            return None
-        if parsed.tzinfo:
-            return parsed, False, value
-    else:
-        return None
-    moment = parsed if parsed.tzinfo else parsed.replace(tzinfo=zone)
-    return moment, False, moment.isoformat()
-
-
-def _end_of_day(moment: datetime, zone: tzinfo) -> datetime:
-    local = moment.astimezone(zone)
-    return datetime.combine(local.date(), time(23, 59, 59), tzinfo=zone)
-
-
-def planned_window(
-    start: Any, end: Any, *, zone: tzinfo
-) -> tuple[str | None, str | None]:
-    """Return ``(planned_from, planned_to)`` in the canonical window shape.
-
-    ``start`` and ``end`` are ISO strings, dates or datetimes, or ``None``; an
-    epoch number must be converted first (see ``to_iso_timestamp``). A window
-    keeps both ends. One moment with a time ends at ``23:59:59`` the same local
-    day; a date covers ``00:00:00`` to ``23:59:59``; two dates run from the
-    first day's start to the last day's end. Equal values are one moment,
-    reversed values are swapped, and ``planned_to`` is never set without
-    ``planned_from``. ``zone`` is the carrier's own zone: it dates naive times
-    and bare dates and decides which day a moment ends on, so a ``Z`` moment
-    still ends on the carrier's local day. When nothing is left of that day
-    after the moment, there is no ``planned_to``.
-    """
-    first = _moment(start, zone)
-    last = _moment(end, zone)
-    if first is None:
-        first, last = last, None
-    if first is None:
-        return None, None
-
-    def closing(moment: tuple[datetime, bool, str]) -> datetime:
-        return _end_of_day(moment[0], zone) if moment[1] else moment[0]
-
-    if last is not None and closing(last) < first[0]:
-        first, last = last, first
-    if last is not None and closing(last) == first[0]:
-        last = None
-
-    if last is None:
-        end_of_day = _end_of_day(first[0], zone)
-        return first[2], end_of_day.isoformat() if end_of_day > first[0] else None
-    return first[2], closing(last).isoformat() if last[1] else last[2]
-
-
-_NO_WINDOW_STATUSES = frozenset(
-    {ParcelStatus.AT_PICKUP_POINT, ParcelStatus.RETURNING, ParcelStatus.DELIVERED}
-)
-
-
-def planned_for_status(
-    status: ParcelStatus, planned_from: str | None, planned_to: str | None
-) -> tuple[str | None, str | None]:
-    """Empty the delivery window once the parcel is at its destination or done."""
-    if status in _NO_WINDOW_STATUSES:
-        return None, None
-    return planned_from, planned_to
-
-
-def is_pickup(
-    route_flag: bool | None,
-    status: ParcelStatus,
-    event_statuses: Iterable[ParcelStatus | None] = (),
-) -> bool:
-    """Whether the delivery route ends at a pickup point.
-
-    The carrier's own route flag wins; otherwise the parcel having reached
-    ``AT_PICKUP_POINT`` at any point counts, so the value survives collection.
-    """
-    if route_flag:
-        return True
-    return status is ParcelStatus.AT_PICKUP_POINT or any(
-        event is ParcelStatus.AT_PICKUP_POINT for event in event_statuses
-    )
-
-
 def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
     """Return a carrier-agnostic parcel dict with the payload under ``raw``.
 
@@ -549,49 +301,3 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
         "history": build_history(hops) if include_history else None,
         "raw": raw,
     }
-
-
-def sort_parcels_by_ts(
-    parcels: list[dict], key_field: str, *, descending: bool = False
-) -> list[dict]:
-    """Return normalised parcels sorted by the ISO timestamp at ``key_field``.
-
-    The suite's sort contract: incoming/outgoing ascending on ``planned_from``,
-    delivered descending on ``delivered_at``. Parcels whose value is missing or
-    unparseable always sort to the end, regardless of ``descending``.
-    """
-    with_ts: list[tuple[datetime, dict]] = []
-    without_ts: list[dict] = []
-    for parcel in parcels:
-        parsed = parse_iso(parcel.get(key_field))
-        if parsed is None:
-            without_ts.append(parcel)
-        else:
-            with_ts.append((parsed, parcel))
-    with_ts.sort(key=lambda item: item[0], reverse=descending)
-    return [parcel for _, parcel in with_ts] + without_ts
-
-
-def apply_delivered_filter(parcels: list[dict], entry: ConfigEntry) -> list[dict]:
-    """Trim the delivered list per the entry's retention option.
-
-    ``parcels`` must already be sorted newest-first. ``days`` keeps deliveries
-    from the last N days (an unparseable ``delivered_at`` is kept rather than
-    silently dropped); the ``parcels`` type keeps the N most recent. Parcels
-    stay *tracked* either way — this only controls what the delivered sensor
-    shows.
-    """
-    options = entry.options
-    filter_type = options.get(CONF_DELIVERED_FILTER_TYPE, DEFAULT_DELIVERED_FILTER_TYPE)
-    amount = int(
-        options.get(CONF_DELIVERED_FILTER_AMOUNT, DEFAULT_DELIVERED_FILTER_AMOUNT)
-    )
-    if filter_type == "days":
-        cutoff = datetime.now(UTC) - timedelta(days=amount)
-        return [
-            parcel
-            for parcel in parcels
-            if (parsed := parse_iso(parcel.get("delivered_at"))) is None
-            or parsed >= cutoff
-        ]
-    return parcels[:amount]

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime, timedelta
-import hashlib
 import logging
 
 import aiohttp
@@ -26,98 +25,20 @@ from ..const import (
     DEFAULT_INCLUDE_HISTORY,
     DOMAIN,
     HOT_INTERVAL_MINUTES,
-    HOT_LOOKAHEAD_HOURS,
     MID_INTERVAL_MINUTES,
-    QUIET_WINDOW_END_HOUR,
-    QUIET_WINDOW_START_HOUR,
-    STAGGER_MINUTES,
     ParcelStatus,
 )
 from ..contents import ContentsStore
+from ..shared import (
+    _hottest_tier_minutes,
+    _next_update_interval,
+    apply_delivered_filter,
+    sort_parcels_by_ts,
+)
 from .client import NovaPostApiClient, NovaPostApiError
-from .parcels import apply_delivered_filter, normalize_parcel, sort_parcels_by_ts
+from .parcels import normalize_parcel
 
 _LOGGER = logging.getLogger(__name__)
-
-
-def _stagger_minutes(entry_id: str) -> int:
-    """Deterministic per-install offset, stable across restarts."""
-    digest = hashlib.sha256(entry_id.encode()).hexdigest()
-    return int(digest, 16) % STAGGER_MINUTES
-
-
-def _in_quiet_window(moment: datetime) -> bool:
-    """Whether ``moment`` (local time) falls in the no-polling window."""
-    return QUIET_WINDOW_START_HOUR <= moment.hour < QUIET_WINDOW_END_HOUR
-
-
-def _next_anchor(now: datetime) -> datetime:
-    """Return the next of the two daily anchors (00:00 / 06:00 local)."""
-    six_today = now.replace(
-        hour=QUIET_WINDOW_END_HOUR, minute=0, second=0, microsecond=0
-    )
-    if now < six_today:
-        return six_today
-    return (now + timedelta(days=1)).replace(
-        hour=QUIET_WINDOW_START_HOUR, minute=0, second=0, microsecond=0
-    )
-
-
-def _hottest_tier_minutes(active_parcels: list[dict], now: datetime) -> int | None:
-    """Tier for the barcode-based model.
-
-    ``None`` means "stop polling entirely" — nothing is tracked, or every
-    tracked parcel is already delivered (already filtered out of
-    ``active_parcels`` by the caller).
-    """
-    if not active_parcels:
-        return None
-
-    for parcel in active_parcels:
-        if parcel["status"] != ParcelStatus.OUT_FOR_DELIVERY:
-            continue
-        planned_from = parcel.get("planned_from")
-        if not planned_from:
-            return HOT_INTERVAL_MINUTES
-        planned_dt = dt_util.parse_datetime(planned_from)
-        if planned_dt is None:
-            return HOT_INTERVAL_MINUTES
-        if dt_util.as_utc(now) >= dt_util.as_utc(planned_dt) - timedelta(
-            hours=HOT_LOOKAHEAD_HOURS
-        ):
-            return HOT_INTERVAL_MINUTES
-
-    return MID_INTERVAL_MINUTES
-
-
-# Home Assistant floors the loop time when it schedules a refresh, so a poll
-# aimed exactly at an anchor can fire up to a second early, land just outside
-# the quiet window and reschedule itself for the same anchor in a tight loop.
-_ANCHOR_SLACK = timedelta(seconds=2)
-
-
-def _next_update_interval(
-    now: datetime, tier_minutes: int | None, entry_id: str
-) -> timedelta | None:
-    """Turn a tier into the coordinator's next ``update_interval``.
-
-    ``None`` fully suspends scheduling (``DataUpdateCoordinator`` honours
-    this natively). Otherwise, clamp the naive next-due time forward to the
-    next anchor whenever it would land inside the quiet window — including
-    when ``now`` itself is already inside it (an anchor poll computing its
-    own follow-up).
-    """
-    if tier_minutes is None:
-        return None
-
-    if _in_quiet_window(now):
-        return _next_anchor(now) - now + _ANCHOR_SLACK
-
-    stagger = timedelta(minutes=_stagger_minutes(entry_id))
-    candidate = now + timedelta(minutes=tier_minutes) + stagger
-    if _in_quiet_window(candidate):
-        return _next_anchor(now) - now + _ANCHOR_SLACK
-    return candidate - now
 
 
 class NovaPostCoordinator(DataUpdateCoordinator[list[dict]]):
