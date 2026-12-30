@@ -54,9 +54,13 @@ from tests.payloads import (
 @pytest.mark.parametrize(
     ("code", "expected"),
     [
+        ("70", ParcelStatus.IN_TRANSIT),
+        ("80", ParcelStatus.IN_TRANSIT),
+        ("81", ParcelStatus.IN_TRANSIT),
         ("1", ParcelStatus.REGISTERED),
         ("2", ParcelStatus.PROBLEM),
-        ("3", ParcelStatus.PROBLEM),
+        ("3", ParcelStatus.UNKNOWN),
+        ("15", ParcelStatus.IN_TRANSIT),
         ("4", ParcelStatus.IN_TRANSIT),
         ("5", ParcelStatus.IN_TRANSIT),
         ("6", ParcelStatus.IN_TRANSIT),

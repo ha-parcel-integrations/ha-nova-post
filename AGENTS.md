@@ -70,9 +70,11 @@ old surface lacked. This section is the HA-side decisions and what changed.
   `normalize_tracking_code` still upper-cases and keeps letters instead of
   stripping them — the old digits-only regex would have rejected the
   cross-border form outright.
-- **The status map (`_STATUS_MAP` in `parcels.py`) replaced the old
-  12-code seed wholesale**, sourced from Nova Post's own published 57-code
-  table plus the codes only the app knows (`3`, `44`, `107`, `124`, `129`) —
+- **The status map (`_STATUS_MAP`, now in `shared.py`) replaced the old
+  12-code seed wholesale**, sourced from Nova Post's own published
+  tables (the tracking page, the webhook page, which alone has `70`, and the
+  Ukrainian API's, which alone has `3`, `12`, `15`, `41` and `124`) plus two
+  codes none lists (`44`, `129`) —
   the same numeric `code` space `tracking[].code` uses. Map on `code` only,
   never `event_name` (server-rendered, localised text). The trap that matters most survives from the old
   map: codes `7`/`8` ("arrived at branch/locker") are `at_pickup_point`, not
