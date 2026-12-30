@@ -197,7 +197,7 @@ def test_normalize_delivered_parcel(caplog):
     assert parcel["receiver"] is None
     assert parcel["contents"] is None
     # Always constructible once a barcode exists.
-    assert parcel["url"] == f"https://novaposhta.ua/tracking/{DELIVERED_CODE}"
+    assert parcel["url"] == f"https://novapost.com/en-pl/tracking/{DELIVERED_CODE}"
     assert parcel["weight"] is None
     assert parcel["dimensions"] is None
     assert parcel["history"] is None  # include_history=False by default
@@ -269,7 +269,7 @@ def test_normalize_pending_placeholder():
     assert parcel["raw_status"] is None
     assert parcel["weight"] is None
     assert parcel["history"] is None
-    assert parcel["url"] == "https://novaposhta.ua/tracking/20450000000009"
+    assert parcel["url"] == "https://novapost.com/en-pl/tracking/20450000000009"
 
 
 def test_normalize_sender_receiver_never_publish_geography():

@@ -73,8 +73,7 @@ PENDING_CAPABILITIES: frozenset[str] = frozenset({"pickup_point"})
 #
 # Host is ``novaposhta.ua``, not ``novapost.com``: both are live-confirmed to
 # serve byte-identical bodies for the same TTN (one shared NOVA-group backend,
-# two brand hostnames), and ``novaposhta.ua`` matches this integration's
-# existing branding and its tracking-page URL below.
+# two brand hostnames).
 #
 # No auth of any kind. A bogus/unknown number answers a plain
 # ``404 {"errors":{"errorMessage":"not_found"}}`` — unlike the old surface
@@ -89,12 +88,9 @@ TRACKING_API_URL = "https://api.novaposhta.ua/site/v.1.0/shipments/tracking/{ttn
 # The consumer tracking page this same surface backs — confirmed by reading
 # the site's own JS bundle: it calls exactly this REST route, client-side,
 # unauthenticated.
-# ``novaposhta.ua`` takes at most one optional locale segment and defaults
-# (Ukrainian) with none, so the no-prefix form is the one guaranteed to
-# resolve regardless of the user's language — unlike ``novapost.com``, which
-# requires a two-segment ``{lang}-{country}`` tag this integration has no
-# per-user locale to fill in.
-TRACKING_URL_TEMPLATE = "https://novaposhta.ua/tracking/{ttn}"
+# Fixed to English: a language or country Nova Post has no site for answers 404,
+# so the ``{language}-{country}`` part is not built from Home Assistant's own.
+TRACKING_URL_TEMPLATE = "https://novapost.com/en-pl/tracking/{ttn}"
 
 # Tracked parcels live in the config entry options as a list of
 # ``{tracking_code}`` dicts — this carrier has no account or parcel feed, so the
