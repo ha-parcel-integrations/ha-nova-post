@@ -20,17 +20,23 @@
         "title": "Nova Posti API-võti",
         "description": "Kleebi oma Nova Posti konto API-võti. Loo see siin: {api_key_url}",
         "data": {
-          "api_key": "API-võti"
+          "api_key": "API-võti",
+          "api_key_expires": "API-võti aegub"
         },
         "data_description": {
-          "api_key": "Hoitakse Home Assistantis ja saadetakse ainult Nova Postile."
+          "api_key": "Hoitakse Home Assistantis ja saadetakse ainult Nova Postile.",
+          "api_key_expires": "Valikuline. Nova Posti API-võtmed on ajutised, vaikimisi kehtivad ühe aasta; Nova Posti saidi võtmete loend näitab kuupäeva. Sisesta see, et saada andur, mis näitab, millal võti aegub. Kasutuses olevat võtit pikendab Nova Post ise, seega võib kuupäev muutuda."
         }
       },
       "reauth_confirm": {
         "title": "Nova Posti API-võti lükati tagasi",
         "description": "Nova Post ei aktsepteeri enam salvestatud API-võtit. Kleebi sama konto töötav võti. Loo see siin: {api_key_url}",
         "data": {
-          "api_key": "API-võti"
+          "api_key": "API-võti",
+          "api_key_expires": "API-võti aegub"
+        },
+        "data_description": {
+          "api_key_expires": "Valikuline. Nova Posti API-võtmed on ajutised, vaikimisi kehtivad ühe aasta; Nova Posti saidi võtmete loend näitab kuupäeva. Sisesta see, et saada andur, mis näitab, millal võti aegub. Kasutuses olevat võtit pikendab Nova Post ise, seega võib kuupäev muutuda."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Kohale toimetatud saadetised: filtreeri alusel",
           "delivered_filter_amount": "Kohale toimetatud saadetised: kogus",
-          "include_history": "Kaasa oleku ajalugu"
+          "include_history": "Kaasa oleku ajalugu",
+          "api_key_expires": "API-võti aegub"
+        },
+        "data_description": {
+          "api_key_expires": "Valikuline. Kuupäev, mil sinu API-võti aegub (Nova Posti võtmete loend näitab seda), andurile, mis seda näitab. Jäta tühjaks, et andur eemaldada."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Pakk {barcode}"
+      },
+      "api_key_expires": {
+        "name": "API-võti aegub"
       }
     }
   },

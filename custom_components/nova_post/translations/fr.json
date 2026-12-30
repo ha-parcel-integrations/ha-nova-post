@@ -20,17 +20,23 @@
         "title": "Clé API Nova Post",
         "description": "Collez une clé API de votre compte Nova Post. Créez-en une ici : {api_key_url}",
         "data": {
-          "api_key": "Clé API"
+          "api_key": "Clé API",
+          "api_key_expires": "La clé API expire le"
         },
         "data_description": {
-          "api_key": "Conservée dans Home Assistant et envoyée uniquement à Nova Post."
+          "api_key": "Conservée dans Home Assistant et envoyée uniquement à Nova Post.",
+          "api_key_expires": "Facultatif. Les clés API Nova Post sont temporaires, valables un an par défaut ; votre liste de clés sur le site de Nova Post indique la date. Saisissez-la pour obtenir un capteur qui indique quand la clé expire. Nova Post prolonge d'elle-même une clé utilisée, la date peut donc changer."
         }
       },
       "reauth_confirm": {
         "title": "Clé API Nova Post refusée",
         "description": "Nova Post n'accepte plus la clé API enregistrée. Collez une clé valide du même compte. Créez-en une ici : {api_key_url}",
         "data": {
-          "api_key": "Clé API"
+          "api_key": "Clé API",
+          "api_key_expires": "La clé API expire le"
+        },
+        "data_description": {
+          "api_key_expires": "Facultatif. Les clés API Nova Post sont temporaires, valables un an par défaut ; votre liste de clés sur le site de Nova Post indique la date. Saisissez-la pour obtenir un capteur qui indique quand la clé expire. Nova Post prolonge d'elle-même une clé utilisée, la date peut donc changer."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Colis livrés : filtrer par",
           "delivered_filter_amount": "Colis livrés : nombre",
-          "include_history": "Inclure l’historique des statuts"
+          "include_history": "Inclure l’historique des statuts",
+          "api_key_expires": "La clé API expire le"
+        },
+        "data_description": {
+          "api_key_expires": "Facultatif. La date d'expiration de votre clé API (la liste des clés de Nova Post l'indique), pour un capteur qui l'affiche. Laissez vide pour supprimer le capteur."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Colis {barcode}"
+      },
+      "api_key_expires": {
+        "name": "Expiration de la clé API"
       }
     }
   },

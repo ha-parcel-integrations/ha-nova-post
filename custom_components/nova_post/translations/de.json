@@ -20,17 +20,23 @@
         "title": "Nova-Post-API-Schlüssel",
         "description": "Füge einen API-Schlüssel deines Nova-Post-Kontos ein. Erstellen kannst du ihn hier: {api_key_url}",
         "data": {
-          "api_key": "API-Schlüssel"
+          "api_key": "API-Schlüssel",
+          "api_key_expires": "API-Schlüssel läuft ab am"
         },
         "data_description": {
-          "api_key": "Wird in Home Assistant gespeichert und nur an Nova Post gesendet."
+          "api_key": "Wird in Home Assistant gespeichert und nur an Nova Post gesendet.",
+          "api_key_expires": "Optional. API-Schlüssel von Nova Post sind befristet, standardmäßig ein Jahr gültig; deine Schlüsselliste auf der Website von Nova Post zeigt das Datum. Trage es ein, um einen Sensor zu erhalten, der anzeigt, wann der Schlüssel abläuft. Einen genutzten Schlüssel verlängert Nova Post von selbst, das Datum kann sich also verschieben."
         }
       },
       "reauth_confirm": {
         "title": "Nova-Post-API-Schlüssel abgelehnt",
         "description": "Nova Post akzeptiert den gespeicherten API-Schlüssel nicht mehr. Füge einen gültigen Schlüssel desselben Kontos ein. Erstellen kannst du ihn hier: {api_key_url}",
         "data": {
-          "api_key": "API-Schlüssel"
+          "api_key": "API-Schlüssel",
+          "api_key_expires": "API-Schlüssel läuft ab am"
+        },
+        "data_description": {
+          "api_key_expires": "Optional. API-Schlüssel von Nova Post sind befristet, standardmäßig ein Jahr gültig; deine Schlüsselliste auf der Website von Nova Post zeigt das Datum. Trage es ein, um einen Sensor zu erhalten, der anzeigt, wann der Schlüssel abläuft. Einen genutzten Schlüssel verlängert Nova Post von selbst, das Datum kann sich also verschieben."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Zugestellte Pakete: filtern nach",
           "delivered_filter_amount": "Zugestellte Pakete: Anzahl",
-          "include_history": "Statusverlauf einbeziehen"
+          "include_history": "Statusverlauf einbeziehen",
+          "api_key_expires": "API-Schlüssel läuft ab am"
+        },
+        "data_description": {
+          "api_key_expires": "Optional. Das Datum, an dem dein API-Schlüssel abläuft (die Schlüsselliste von Nova Post zeigt es), für einen Sensor, der es anzeigt. Leer lassen, um den Sensor zu entfernen."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Paket {barcode}"
+      },
+      "api_key_expires": {
+        "name": "API-Schlüssel läuft ab"
       }
     }
   },

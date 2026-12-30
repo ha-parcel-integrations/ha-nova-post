@@ -20,17 +20,23 @@
         "title": "Nova Post API atslēga",
         "description": "Ielīmē sava Nova Post konta API atslēgu. Izveido to šeit: {api_key_url}",
         "data": {
-          "api_key": "API atslēga"
+          "api_key": "API atslēga",
+          "api_key_expires": "API atslēgas derīgums beidzas"
         },
         "data_description": {
-          "api_key": "Glabājas Home Assistant un tiek sūtīta tikai uz Nova Post."
+          "api_key": "Glabājas Home Assistant un tiek sūtīta tikai uz Nova Post.",
+          "api_key_expires": "Neobligāti. Nova Post API atslēgas ir pagaidu, pēc noklusējuma derīgas vienu gadu; datumu rāda atslēgu saraksts Nova Post vietnē. Ievadi to, lai iegūtu sensoru, kas rāda, kad atslēgas derīgums beidzas. Izmantotas atslēgas derīgumu Nova Post pagarina pati, tāpēc datums var mainīties."
         }
       },
       "reauth_confirm": {
         "title": "Nova Post API atslēga noraidīta",
         "description": "Nova Post vairs nepieņem saglabāto API atslēgu. Ielīmē tā paša konta derīgu atslēgu. Izveido to šeit: {api_key_url}",
         "data": {
-          "api_key": "API atslēga"
+          "api_key": "API atslēga",
+          "api_key_expires": "API atslēgas derīgums beidzas"
+        },
+        "data_description": {
+          "api_key_expires": "Neobligāti. Nova Post API atslēgas ir pagaidu, pēc noklusējuma derīgas vienu gadu; datumu rāda atslēgu saraksts Nova Post vietnē. Ievadi to, lai iegūtu sensoru, kas rāda, kad atslēgas derīgums beidzas. Izmantotas atslēgas derīgumu Nova Post pagarina pati, tāpēc datums var mainīties."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Piegādātie sūtījumi: filtrēt pēc",
           "delivered_filter_amount": "Piegādātie sūtījumi: daudzums",
-          "include_history": "Iekļaut statusa vēsturi"
+          "include_history": "Iekļaut statusa vēsturi",
+          "api_key_expires": "API atslēgas derīgums beidzas"
+        },
+        "data_description": {
+          "api_key_expires": "Neobligāti. Datums, kad beidzas tavas API atslēgas derīgums (to rāda Nova Post atslēgu saraksts), sensoram, kas to rāda. Atstāj tukšu, lai noņemtu sensoru."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Paka {barcode}"
+      },
+      "api_key_expires": {
+        "name": "API atslēgas derīguma beigas"
       }
     }
   },

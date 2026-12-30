@@ -20,17 +20,23 @@
         "title": "Nova Post API-kulcs",
         "description": "Illeszd be a Nova Post-fiókod egyik API-kulcsát. Itt hozhatsz létre egyet: {api_key_url}",
         "data": {
-          "api_key": "API-kulcs"
+          "api_key": "API-kulcs",
+          "api_key_expires": "Az API-kulcs lejár"
         },
         "data_description": {
-          "api_key": "A Home Assistantban marad, és csak a Nova Postnak küldjük el."
+          "api_key": "A Home Assistantban marad, és csak a Nova Postnak küldjük el.",
+          "api_key_expires": "Nem kötelező. A Nova Post API-kulcsai ideiglenesek, alapértelmezetten egy évig érvényesek; a Nova Post oldalán a kulcslistád mutatja a dátumot. Add meg, és kapsz egy érzékelőt, amely mutatja, mikor jár le a kulcs. A használatban lévő kulcsot a Nova Post magától meghosszabbítja, így a dátum változhat."
         }
       },
       "reauth_confirm": {
         "title": "A Nova Post elutasította az API-kulcsot",
         "description": "A Nova Post már nem fogadja el a mentett API-kulcsot. Illeszd be ugyanannak a fióknak egy működő kulcsát. Itt hozhatsz létre egyet: {api_key_url}",
         "data": {
-          "api_key": "API-kulcs"
+          "api_key": "API-kulcs",
+          "api_key_expires": "Az API-kulcs lejár"
+        },
+        "data_description": {
+          "api_key_expires": "Nem kötelező. A Nova Post API-kulcsai ideiglenesek, alapértelmezetten egy évig érvényesek; a Nova Post oldalán a kulcslistád mutatja a dátumot. Add meg, és kapsz egy érzékelőt, amely mutatja, mikor jár le a kulcs. A használatban lévő kulcsot a Nova Post magától meghosszabbítja, így a dátum változhat."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Kézbesített csomagok: szűrés",
           "delivered_filter_amount": "Kézbesített csomagok: darabszám",
-          "include_history": "Állapotelőzmények megjelenítése"
+          "include_history": "Állapotelőzmények megjelenítése",
+          "api_key_expires": "Az API-kulcs lejár"
+        },
+        "data_description": {
+          "api_key_expires": "Nem kötelező. Az API-kulcsod lejárati dátuma (a Nova Post kulcslistája mutatja) egy érzékelőhöz, amely megjeleníti. Hagyd üresen az érzékelő eltávolításához."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Csomag {barcode}"
+      },
+      "api_key_expires": {
+        "name": "API-kulcs lejárata"
       }
     }
   },

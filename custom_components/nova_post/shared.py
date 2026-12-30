@@ -164,6 +164,16 @@ def map_parcel_status(code: str | None) -> ParcelStatus:
     return ParcelStatus.UNKNOWN
 
 
+def parse_api_key_expires(value: Any) -> date | None:
+    """Return the stored API key expiry date, or ``None`` when absent or malformed."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return date.fromisoformat(value.strip())
+    except ValueError:
+        return None
+
+
 def parse_iso(value: str | None) -> datetime | None:
     """Parse an ISO 8601 string to an aware datetime, or ``None`` on failure.
 

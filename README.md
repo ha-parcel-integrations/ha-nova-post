@@ -71,6 +71,17 @@ your Home Assistant's language and country. A Ukrainian key works with
 followed. A key from outside Ukraine does not work with **Ukraine**: the form
 says so.
 
+API keys are temporary: by default a key is valid for one year. Nova Post
+extends a key that is in active use by itself, so check the date again before
+you replace one. Nova Post's
+key list on my.novapost.com shows each key's validity period, and Nova Post
+can e-mail reminders to the notification address you gave when creating the
+key. No Nova Post answer tells the integration the date, so the key form has
+an optional **API key expires on** field: enter the date from Nova Post's key
+list to get a sensor for it (you can change or clear it later under
+**Configure**). When the key has expired, Home Assistant asks for a new one;
+enter the new key's date there too, or the old date is dropped.
+
 **Tracking codes:**
 
 - A Nova Post (Nova Poshta) parcel and its tracking number, from the shipping
@@ -126,6 +137,7 @@ Open **Configure** on the integration entry. An account shows the settings strai
 | Parcels *(tracking hub)* | Add / remove | — | Manage the tracked codes. Changes apply immediately, no restart. |
 | Delivered parcels | Filter by / amount | last 7 days | How long delivered parcels stay visible on the delivered sensors. |
 | Parcel history | Include status history | off | Adds a per-parcel `history` attribute listing each tracking event. Off by default — it's a large attribute. |
+| API key *(account)* | API key expires on | empty | The date from Nova Post's key list; gives the `api_key_expires` sensor. Clear it to remove the sensor. |
 
 ## Dynamic polling
 
@@ -213,8 +225,26 @@ Entity ids are shown for the tracking hub (`nova_post_…`); an account's start 
 | `sensor.nova_post_account_outgoing_delivered_parcels` | Account only: recently delivered outgoing parcels |
 | `calendar.nova_post_deliveries` | Read-only calendar of expected deliveries, no extra API calls |
 | `sensor.nova_post_last_successful_update` | Diagnostic: when Nova Post was last polled successfully |
+| `sensor.nova_post_account_api_key_expires` | Account only, diagnostic: the day the API key expires, as you entered it; exists only while a date is set and stays available when Nova Post cannot be reached |
 
 A delivered parcel moves from its per-parcel sensor to the delivered sensor automatically.
+
+To be reminded 14 days before the API key expires (see [`examples/automations/notify_api_key_expiry.yaml`](examples/automations/notify_api_key_expiry.yaml)):
+
+```yaml
+triggers:
+  - trigger: time
+    at: "09:00:00"
+conditions:
+  - condition: template
+    value_template: >-
+      {% set d = strptime(states('sensor.nova_post_account_api_key_expires'), '%Y-%m-%d', none) %}
+      {{ d is not none and (d.date() - now().date()).days == 14 }}
+actions:
+  - action: notify.mobile_app
+    data:
+      message: Your Nova Post API key expires in 14 days. Check its date in Nova Post's key list; create a new key if it was not extended.
+```
 
 A **Deliveries** calendar entity is also created, showing the scheduled
 delivery date for active parcels — read-only, no extra API calls.

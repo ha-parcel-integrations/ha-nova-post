@@ -20,17 +20,23 @@
         "title": "Nova Post API-sleutel",
         "description": "Plak een API-sleutel van je Nova Post-account. Maak er hier een aan: {api_key_url}",
         "data": {
-          "api_key": "API-sleutel"
+          "api_key": "API-sleutel",
+          "api_key_expires": "API-sleutel verloopt op"
         },
         "data_description": {
-          "api_key": "Blijft in Home Assistant en gaat alleen naar Nova Post."
+          "api_key": "Blijft in Home Assistant en gaat alleen naar Nova Post.",
+          "api_key_expires": "Optioneel. API-sleutels van Nova Post zijn tijdelijk, standaard één jaar geldig; je sleutellijst op de site van Nova Post toont de datum. Vul hem in voor een sensor die laat zien wanneer de sleutel verloopt. Nova Post verlengt een sleutel die in gebruik is vanzelf, dus de datum kan opschuiven."
         }
       },
       "reauth_confirm": {
         "title": "Nova Post API-sleutel geweigerd",
         "description": "Nova Post accepteert de opgeslagen API-sleutel niet meer. Plak een werkende sleutel van hetzelfde account. Maak er hier een aan: {api_key_url}",
         "data": {
-          "api_key": "API-sleutel"
+          "api_key": "API-sleutel",
+          "api_key_expires": "API-sleutel verloopt op"
+        },
+        "data_description": {
+          "api_key_expires": "Optioneel. API-sleutels van Nova Post zijn tijdelijk, standaard één jaar geldig; je sleutellijst op de site van Nova Post toont de datum. Vul hem in voor een sensor die laat zien wanneer de sleutel verloopt. Nova Post verlengt een sleutel die in gebruik is vanzelf, dus de datum kan opschuiven."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Filteren op",
           "delivered_filter_amount": "Bezorgde pakketten: aantal",
-          "include_history": "Statusgeschiedenis toevoegen"
+          "include_history": "Statusgeschiedenis toevoegen",
+          "api_key_expires": "API-sleutel verloopt op"
+        },
+        "data_description": {
+          "api_key_expires": "Optioneel. De datum waarop je API-sleutel verloopt (de sleutellijst van Nova Post toont hem), voor een sensor die hem laat zien. Laat leeg om de sensor te verwijderen."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Pakket {barcode}"
+      },
+      "api_key_expires": {
+        "name": "API-sleutel verloopt"
       }
     }
   },

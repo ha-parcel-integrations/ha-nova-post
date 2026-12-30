@@ -20,17 +20,23 @@
         "title": "Klucz API Nova Post",
         "description": "Wklej klucz API swojego konta Nova Post. Utworzysz go tutaj: {api_key_url}",
         "data": {
-          "api_key": "Klucz API"
+          "api_key": "Klucz API",
+          "api_key_expires": "Klucz API wygasa"
         },
         "data_description": {
-          "api_key": "Przechowywany w Home Assistant i wysyłany tylko do Nova Post."
+          "api_key": "Przechowywany w Home Assistant i wysyłany tylko do Nova Post.",
+          "api_key_expires": "Opcjonalne. Klucze API Nova Post są tymczasowe, domyślnie ważne przez rok; datę pokazuje lista kluczy na stronie Nova Post. Wpisz ją, aby dostać czujnik, który pokazuje, kiedy klucz wygasa. Nova Post sama przedłuża używany klucz, więc data może się przesunąć."
         }
       },
       "reauth_confirm": {
         "title": "Klucz API Nova Post odrzucony",
         "description": "Nova Post nie akceptuje już zapisanego klucza API. Wklej działający klucz tego samego konta. Utworzysz go tutaj: {api_key_url}",
         "data": {
-          "api_key": "Klucz API"
+          "api_key": "Klucz API",
+          "api_key_expires": "Klucz API wygasa"
+        },
+        "data_description": {
+          "api_key_expires": "Opcjonalne. Klucze API Nova Post są tymczasowe, domyślnie ważne przez rok; datę pokazuje lista kluczy na stronie Nova Post. Wpisz ją, aby dostać czujnik, który pokazuje, kiedy klucz wygasa. Nova Post sama przedłuża używany klucz, więc data może się przesunąć."
         }
       }
     },
@@ -99,7 +105,11 @@
         "data": {
           "delivered_filter_type": "Dostarczone przesyłki: filtruj według",
           "delivered_filter_amount": "Dostarczone przesyłki: liczba",
-          "include_history": "Uwzględnij historię statusu"
+          "include_history": "Uwzględnij historię statusu",
+          "api_key_expires": "Klucz API wygasa"
+        },
+        "data_description": {
+          "api_key_expires": "Opcjonalne. Data wygaśnięcia twojego klucza API (pokazuje ją lista kluczy Nova Post) dla czujnika, który ją pokazuje. Zostaw puste, aby usunąć czujnik."
         }
       }
     },
@@ -220,6 +230,9 @@
       },
       "parcel": {
         "name": "Przesyłka {barcode}"
+      },
+      "api_key_expires": {
+        "name": "Wygaśnięcie klucza API"
       }
     }
   },
