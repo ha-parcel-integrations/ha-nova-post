@@ -6,7 +6,7 @@ them any more, so only a test notices if a rename quietly breaks a user's
 automation or an external import.
 """
 
-from custom_components.nova_post import api, coordinator, parcels
+from custom_components.nova_post import api, coordinator, parcels, shared
 from custom_components.nova_post.tracking import (
     client as tracking_client,
     coordinator as tracking_coordinator,
@@ -25,4 +25,5 @@ def test_root_coordinator_module_re_exports_the_coordinator():
 
 def test_root_parcels_module_re_exports_the_normaliser():
     for name in parcels.__all__:
-        assert getattr(parcels, name) is getattr(tracking_parcels, name), name
+        source = tracking_parcels if hasattr(tracking_parcels, name) else shared
+        assert getattr(parcels, name) is getattr(source, name), name

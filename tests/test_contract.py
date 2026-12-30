@@ -5,7 +5,8 @@ from datetime import datetime
 import pytest
 
 from custom_components.nova_post.const import ParcelStatus
-from custom_components.nova_post.tracking.parcels import normalize_parcel, parse_iso
+from custom_components.nova_post.shared import parse_iso
+from custom_components.nova_post.tracking.parcels import normalize_parcel
 
 from .payloads import (
     ACTIVE_CODE,
