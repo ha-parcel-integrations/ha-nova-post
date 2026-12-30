@@ -28,7 +28,7 @@ from ..const import (
     MID_INTERVAL_MINUTES,
     ParcelStatus,
 )
-from ..contents import ContentsStore
+from ..contents import ContentsStore, normalize_code
 from ..shared import (
     _hottest_tier_minutes,
     _next_update_interval,
@@ -74,6 +74,9 @@ class NovaPostCoordinator(DataUpdateCoordinator[list[dict]]):
         self._client = client
         self.contents_store = ContentsStore(hass, entry.entry_id)
         self.delivered: list[dict] = []
+        # Every code this entry follows, normalised as the contents store keys
+        # them: update_contents asks which entry a code belongs to.
+        self.known_codes: frozenset[str] = frozenset()
         # tracking_code -> last successful raw payload, so a transient fetch
         # failure or a not-found blip keeps the parcel visible instead of
         # dropping its sensor. Lives for the integration's lifetime (resets on
@@ -178,6 +181,7 @@ class NovaPostCoordinator(DataUpdateCoordinator[list[dict]]):
     async def _async_poll(self) -> list[dict]:
         """Fetch every tracked parcel and split into active vs delivered."""
         codes = self._tracked()
+        self.known_codes = frozenset(normalize_code(code) for code in codes)
 
         # Drop cache entries for parcels the user no longer follows, so the
         # cache stays bounded.

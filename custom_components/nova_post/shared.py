@@ -348,15 +348,19 @@ def _next_anchor(now: datetime) -> datetime:
     )
 
 
-def _hottest_tier_minutes(active_parcels: list[dict], now: datetime) -> int | None:
-    """Tier for the barcode-based model.
+def _hottest_tier_minutes(
+    active_parcels: list[dict], now: datetime, *, stop_when_empty: bool = True
+) -> int | None:
+    """Tier for the barcode-based model, or the account model.
 
     ``None`` means "stop polling entirely" — nothing is tracked, or every
     tracked parcel is already delivered (already filtered out of
-    ``active_parcels`` by the caller).
+    ``active_parcels`` by the caller). An account entry passes
+    ``stop_when_empty=False``: its mid-tier poll is the only way to discover
+    a new parcel, so it never stops.
     """
     if not active_parcels:
-        return None
+        return None if stop_when_empty else MID_INTERVAL_MINUTES
 
     for parcel in active_parcels:
         if parcel["status"] != ParcelStatus.OUT_FOR_DELIVERY:
