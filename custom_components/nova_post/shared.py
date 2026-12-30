@@ -45,19 +45,19 @@ NEW_ISSUE_URL = (
 )
 
 # ``tracking[].code`` → canonical ParcelStatus. Nova Post's own published
-# 57-code status table is the authority — the app's independent 18-category
+# status tables (tracking, webhooks and the Ukrainian API, checked 2026-12-30) are the authority — the app's independent 18-category
 # bucketing corroborates it, in particular the trap that matters most: the
 # carrier's own "Delivered" wording (codes 7/8) means *arrived at the branch
 # or locker*, not handed over. That is ``at_pickup_point`` here; the carrier's
 # word for actually handed over is "Received" (9/10/11/106), mapped to
 # ``delivered``. Neither the published table nor the app's bucketing is a
-# superset of the other, so codes only the app knows (3, 44, 107, 124, 129) are
+# superset of the other, so codes the tables lack (44, 129) are
 # mapped from its bucketing — an unmapped code still falls back to ``unknown``
 # with a one-shot warning, same as every other suite carrier.
 _STATUS_MAP: dict[str, ParcelStatus] = {
     "1": ParcelStatus.REGISTERED,  # Ready to send
     "2": ParcelStatus.PROBLEM,  # Deleted
-    "3": ParcelStatus.PROBLEM,  # Lost
+    "3": ParcelStatus.UNKNOWN,  # Number not found (Ukrainian API)
     "4": ParcelStatus.IN_TRANSIT,  # Accepted for sending
     "5": ParcelStatus.IN_TRANSIT,  # Sent from the sender's division
     "6": ParcelStatus.IN_TRANSIT,  # Arrived in the recipient's city
@@ -68,6 +68,7 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "11": ParcelStatus.DELIVERED,  # Closed, sender received the money transfer
     "12": ParcelStatus.IN_TRANSIT,  # Nova Post is putting the shipment together
     "13": ParcelStatus.IN_TRANSIT,  # Arrival at transit sorting centre
+    "15": ParcelStatus.IN_TRANSIT,  # On the way to Ukraine (Ukrainian API)
     "16": ParcelStatus.IN_TRANSIT,  # Departure from transit sorting centre
     "17": ParcelStatus.IN_TRANSIT,  # Transit-warehouse arrival (carrier: unused)
     "19": ParcelStatus.IN_TRANSIT,  # Transit-warehouse departure (carrier: unused)
@@ -75,6 +76,9 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "31": ParcelStatus.IN_TRANSIT,  # Departed from customs terminal
     "41": ParcelStatus.IN_TRANSIT,  # In the sender's city
     "44": ParcelStatus.IN_TRANSIT,  # On the way
+    "70": ParcelStatus.IN_TRANSIT,  # Added to the manifest (international)
+    "80": ParcelStatus.IN_TRANSIT,  # Departed from the airport by aircraft
+    "81": ParcelStatus.IN_TRANSIT,  # Arrived at the destination airport
     "99": ParcelStatus.PROBLEM,  # Delivery to Postomat impossible
     "101": ParcelStatus.OUT_FOR_DELIVERY,  # Uploaded to the courier
     "102": ParcelStatus.RETURNING,  # Returns (sender ordered a return)
@@ -82,7 +86,7 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "104": ParcelStatus.IN_TRANSIT,  # Redirecting
     "105": ParcelStatus.PROBLEM,  # Utilization
     "106": ParcelStatus.DELIVERED,  # Received; return-shipment docs created
-    "107": ParcelStatus.AT_PICKUP_POINT,  # Arrived, waiting for collection
+    "107": ParcelStatus.AT_PICKUP_POINT,  # At pickup point
     "110": ParcelStatus.IN_TRANSIT,  # Transferred to temporary storage
     "111": ParcelStatus.PROBLEM,  # Failed delivery attempt
     "112": ParcelStatus.IN_TRANSIT,  # Delivery date postponed

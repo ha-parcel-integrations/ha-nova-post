@@ -153,7 +153,7 @@ The `status` field is the carrier-agnostic enum shared by the whole integration 
 | `unknown` | Not yet scanned, or a status we have not mapped yet |
 
 The carrier's own human-readable text is available as `raw_status`. The
-mapping is sourced from Nova Post's own published 57-code status table, not a
+mapping is sourced from Nova Post's own published status tables, not a
 third-party reconstruction.
 
 ## Events
