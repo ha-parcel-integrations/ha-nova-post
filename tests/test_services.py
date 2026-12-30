@@ -22,7 +22,7 @@ async def _setup(hass, parcels: list[dict] | None = None) -> MockConfigEntry:
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.nova_post.api.NovaPostApiClient.async_get_parcel",
+        "custom_components.nova_post.tracking.client.NovaPostApiClient.async_get_parcel",
         new=AsyncMock(return_value=_SAMPLE),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -33,7 +33,7 @@ async def _setup(hass, parcels: list[dict] | None = None) -> MockConfigEntry:
 async def test_track_parcel_adds_to_options(hass):
     entry = await _setup(hass)
     with patch(
-        "custom_components.nova_post.api.NovaPostApiClient.async_get_parcel",
+        "custom_components.nova_post.tracking.client.NovaPostApiClient.async_get_parcel",
         new=AsyncMock(return_value=_SAMPLE),
     ):
         await hass.services.async_call(
@@ -51,7 +51,7 @@ async def test_track_parcel_adds_to_options(hass):
 async def test_track_parcel_normalizes_code(hass):
     entry = await _setup(hass)
     with patch(
-        "custom_components.nova_post.api.NovaPostApiClient.async_get_parcel",
+        "custom_components.nova_post.tracking.client.NovaPostApiClient.async_get_parcel",
         new=AsyncMock(return_value=_SAMPLE),
     ):
         await hass.services.async_call(
@@ -76,7 +76,7 @@ async def test_track_parcel_rejects_blank_code(hass):
 async def test_track_parcel_duplicate_is_noop(hass):
     entry = await _setup(hass)
     with patch(
-        "custom_components.nova_post.api.NovaPostApiClient.async_get_parcel",
+        "custom_components.nova_post.tracking.client.NovaPostApiClient.async_get_parcel",
         new=AsyncMock(return_value=_SAMPLE),
     ):
         for _ in range(2):
@@ -94,7 +94,7 @@ async def test_track_parcel_duplicate_is_noop(hass):
 async def test_untrack_parcel_removes_from_options(hass):
     entry = await _setup(hass, parcels=[{CONF_TRACKING_CODE: CODE}])
     with patch(
-        "custom_components.nova_post.api.NovaPostApiClient.async_get_parcel",
+        "custom_components.nova_post.tracking.client.NovaPostApiClient.async_get_parcel",
         new=AsyncMock(return_value=_SAMPLE),
     ):
         await hass.services.async_call(
@@ -111,7 +111,7 @@ async def test_untrack_parcel_removes_from_options(hass):
 async def test_untrack_unknown_code_is_noop(hass):
     entry = await _setup(hass, parcels=[{CONF_TRACKING_CODE: CODE}])
     with patch(
-        "custom_components.nova_post.api.NovaPostApiClient.async_get_parcel",
+        "custom_components.nova_post.tracking.client.NovaPostApiClient.async_get_parcel",
         new=AsyncMock(return_value=_SAMPLE),
     ):
         await hass.services.async_call(

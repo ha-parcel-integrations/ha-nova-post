@@ -21,11 +21,11 @@ from custom_components.nova_post.const import (
     CONF_TRACKING_CODE,
     DOMAIN,
 )
-from custom_components.nova_post.coordinator import NovaPostCoordinator
+from custom_components.nova_post.tracking.coordinator import NovaPostCoordinator
 
 from .payloads import ACTIVE_CODE, DELIVERED_CODE, delivered_sample, in_transit_sample
 
-CLIENT = "custom_components.nova_post.api.NovaPostApiClient"
+CLIENT = "custom_components.nova_post.tracking.client.NovaPostApiClient"
 COORDINATOR = f"{NovaPostCoordinator.__module__}.NovaPostCoordinator"
 UNTRACKED = "20450000000099"
 STORE_KEY = f"{DOMAIN}.contents.%s"

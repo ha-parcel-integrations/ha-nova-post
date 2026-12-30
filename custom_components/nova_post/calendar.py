@@ -12,9 +12,9 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import NovaPostConfigEntry
-from .coordinator import NovaPostCoordinator
 from .device import ATTRIBUTION, build_device_info
-from .parcels import parse_iso
+from .tracking.coordinator import NovaPostCoordinator
+from .tracking.parcels import parse_iso
 
 PARALLEL_UPDATES = 0
 
