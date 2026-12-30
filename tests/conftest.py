@@ -5,7 +5,7 @@ import sys
 import pytest
 from pytest_homeassistant_custom_component.plugins import hass  # noqa: F401
 
-from custom_components.nova_post import parcels
+from custom_components.nova_post.tracking import parcels
 
 
 @pytest.fixture(autouse=True)

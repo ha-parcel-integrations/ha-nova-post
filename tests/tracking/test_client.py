@@ -6,10 +6,12 @@ from unittest.mock import AsyncMock, MagicMock
 import aiohttp
 import pytest
 
-from custom_components.nova_post.api import NovaPostApiClient, NovaPostApiError
 from custom_components.nova_post.const import TRACKING_API_URL
-
-from .payloads import ACTIVE_CODE, in_transit_sample
+from custom_components.nova_post.tracking.client import (
+    NovaPostApiClient,
+    NovaPostApiError,
+)
+from tests.payloads import ACTIVE_CODE, in_transit_sample
 
 
 def _session_returning(status: int, body: object = None) -> MagicMock:

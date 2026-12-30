@@ -21,9 +21,9 @@ from homeassistant.util import dt as dt_util
 
 from . import NovaPostConfigEntry
 from .const import DOMAIN, ParcelStatus
-from .coordinator import NovaPostCoordinator
 from .device import ATTRIBUTION, build_device_info
-from .parcels import parse_iso
+from .tracking.coordinator import NovaPostCoordinator
+from .tracking.parcels import parse_iso
 
 _LOGGER = logging.getLogger(__name__)
 

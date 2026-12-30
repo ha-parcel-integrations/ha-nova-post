@@ -13,7 +13,6 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.nova_post.api import NovaPostApiError
 from custom_components.nova_post.const import (
     CONF_DELIVERED_FILTER_AMOUNT,
     CONF_DELIVERED_FILTER_TYPE,
@@ -25,7 +24,8 @@ from custom_components.nova_post.const import (
     STAGGER_MINUTES,
     ParcelStatus,
 )
-from custom_components.nova_post.coordinator import (
+from custom_components.nova_post.tracking.client import NovaPostApiError
+from custom_components.nova_post.tracking.coordinator import (
     _ANCHOR_SLACK,
     NovaPostCoordinator,
     _hottest_tier_minutes,
@@ -34,8 +34,7 @@ from custom_components.nova_post.coordinator import (
     _next_update_interval,
     _stagger_minutes,
 )
-
-from .payloads import (
+from tests.payloads import (
     ACTIVE_CODE,
     DELIVERED_CODE,
     delivered_sample,
@@ -712,7 +711,10 @@ async def test_failed_poll_drops_the_overnight_interval(hass):
     noon = datetime(2026, 1, 15, 12, tzinfo=UTC)
     with (
         patch.object(coordinator, "_async_poll", side_effect=TimeoutError),
-        patch("custom_components.nova_post.coordinator.dt_util.now", return_value=noon),
+        patch(
+            "custom_components.nova_post.tracking.coordinator.dt_util.now",
+            return_value=noon,
+        ),
         pytest.raises(TimeoutError),
     ):
         await coordinator._async_update_data()

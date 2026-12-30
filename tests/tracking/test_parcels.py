@@ -19,7 +19,7 @@ from custom_components.nova_post.const import (
     PENDING_CAPABILITIES,
     ParcelStatus,
 )
-from custom_components.nova_post.parcels import (
+from custom_components.nova_post.tracking.parcels import (
     apply_delivered_filter,
     check_payload_shape,
     map_parcel_status,
@@ -27,8 +27,7 @@ from custom_components.nova_post.parcels import (
     parse_iso,
     sort_parcels_by_ts,
 )
-
-from .payloads import (
+from tests.payloads import (
     ACTIVE_CODE,
     DELIVERED_CODE,
     PICKUP_CODE,
