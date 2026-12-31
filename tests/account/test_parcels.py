@@ -240,16 +240,58 @@ def _listing(**sources) -> Listing:
         ("Draft", ParcelStatus.REGISTERED),
         ("ReadyToShip", ParcelStatus.REGISTERED),
         ("Accepted", ParcelStatus.IN_TRANSIT),
-        ("Issued", ParcelStatus.DELIVERED),
+        ("Returned", ParcelStatus.RETURNING),
+        ("Utilized", ParcelStatus.PROBLEM),
         ("Deleted", ParcelStatus.PROBLEM),
-        ("Something else", ParcelStatus.UNKNOWN),
     ],
 )
-def test_an_unscanned_shipment_reads_its_document_status(document_status, expected):
+def test_an_unscanned_shipment_reads_its_document_status(
+    document_status, expected, caplog
+):
     entry = shipment(IN_A, status=document_status, onlineTracking=[])
     parcel = normalize_parcel(_listing(shipment_in=entry), None)
     assert parcel["status"] is expected
+    assert parcel["raw_status"] == document_status
+    # Back at the sender is finished; nothing else here is.
+    assert parcel["delivered"] is (document_status == "Returned")
     assert "trackingStatusCode" not in parcel["raw"]["shipment"]
+    assert caplog.text == ""
+
+
+@pytest.mark.parametrize(
+    ("document_status", "logged"),
+    [
+        ("Issued", "document_status=Issued "),
+        ("Brand_new", "document_status=Brand_new "),
+        ("Call 380000000000", "document_status=<not an identifier> "),
+    ],
+)
+def test_an_unsettled_document_status_is_unknown_and_warns_once(
+    document_status, logged, caplog
+):
+    entry = shipment(IN_A, status=document_status, onlineTracking=[])
+    for _ in range(2):
+        parcel = normalize_parcel(_listing(shipment_in=entry), None)
+    assert parcel["status"] is ParcelStatus.UNKNOWN
+    assert parcel["raw_status"] == document_status
+    assert parcel["delivered"] is False
+    assert caplog.text.count(logged) == 1
+    assert "issues/new" in caplog.text
+    assert "380000000000" not in caplog.text
+
+
+def test_a_document_status_that_is_not_used_does_not_warn(caplog):
+    entry = shipment(IN_A, status="Issued", onlineTracking=[])
+    parcel = normalize_parcel(_listing(shipment_in=entry), item(IN_A, 9))
+    assert parcel["status"] is ParcelStatus.DELIVERED
+    assert "document_status" not in caplog.text
+
+
+def test_raw_status_comes_from_the_same_source_as_the_status():
+    entry = shipment(IN_A, "7", status="ReadyToShip")
+    parcel = normalize_parcel(_listing(shipment_in=entry), None)
+    assert parcel["status"] is ParcelStatus.AT_PICKUP_POINT
+    assert parcel["raw_status"] == "7"
 
 
 def test_a_shipment_without_details_is_dated_by_its_tracking_update():
@@ -367,7 +409,7 @@ def test_an_older_list_status_loses_even_when_its_wall_clock_looks_later():
 def test_without_details_the_lists_decide():
     parcel = normalize_parcel(_listing(shipment_out=shipment(OUT_A, "1")), None)
     assert parcel["status"] is ParcelStatus.REGISTERED
-    assert parcel["raw_status"] == "In transit"  # the item's own text
+    assert parcel["raw_status"] == "1"  # the code: the item's text is no status of it
     assert parcel["sender"] == "Example Sender"
     assert parcel["receiver"] == "Example Recipient"
     assert parcel["planned_from"].startswith("2026-12-31T")
@@ -510,12 +552,27 @@ def test_unknown_tracking_keys_warn_once_with_key_names_only(caplog):
     assert "list=" not in caplog.text
 
 
+def test_the_first_real_parcel_of_a_list_warns_once_with_keys_only(caplog):
+    check_source_rows("incoming", [])
+    check_source_rows("incoming", ["junk"])
+    assert caplog.text == ""
+
+    for _ in range(2):
+        check_source_rows("incoming", [row(IN_A), row(IN_B)])
+        check_source_rows("shipments_incoming", [shipment(IN_A)])
+    assert caplog.text.count("list=incoming keys=") == 1
+    assert caplog.text.count("list=shipments_incoming keys=") == 1
+    assert "TrackingStatusCode" in caplog.text
+    assert "onlineTracking=tracking_status_code" in caplog.text
+    for value in ("380000000", "Example", "Books", IN_A):
+        assert value not in caplog.text
+
+
 def test_a_row_without_its_status_field_warns_once_with_keys_only(caplog):
-    # The expected shape is no news, nor is a status that is simply empty.
+    # A status that is simply empty is not a missing one.
     check_source_rows("incoming", ["junk", row(IN_A), row(IN_B, None)])
     check_source_rows("shipments_incoming", [shipment(IN_A)])
-    check_source_rows("outgoing", [])
-    assert caplog.text == ""
+    assert "missing=" not in caplog.text
 
     odd_row, odd_shipment = row(IN_A), shipment(IN_A)
     del odd_row["TrackingStatusCode"], odd_shipment["onlineTracking"]

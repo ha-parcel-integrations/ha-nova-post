@@ -34,7 +34,9 @@ def reset_one_shot_warnings():
     parcels_shared._unmapped_statuses_logged.clear()
     parcels._schema_drift_logged = False
     parcels._delivered_at_inferred_logged = False
+    account_parcels._first_rows_logged.clear()
     account_parcels._missing_status_logged.clear()
+    account_parcels._document_statuses_logged.clear()
     account_parcels._chain_logged = False
     account_parcels._unknown_delivery_types_logged.clear()
     account_parcels._tracking_drift_logged = False

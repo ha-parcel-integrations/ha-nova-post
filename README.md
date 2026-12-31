@@ -71,16 +71,32 @@ your Home Assistant's language and country. A Ukrainian key works with
 followed. A key from outside Ukraine does not work with **Ukraine**: the form
 says so.
 
-API keys are temporary: by default a key is valid for one year. Nova Post
-extends a key that is in active use by itself, so check the date again before
-you replace one. Nova Post's
-key list on my.novapost.com shows each key's validity period, and Nova Post
-can e-mail reminders to the notification address you gave when creating the
-key. No Nova Post answer tells the integration the date, so the key form has
-an optional **API key expires on** field: enter the date from Nova Post's key
-list to get a sensor for it (you can change or clear it later under
-**Configure**). When the key has expired, Home Assistant asks for a new one;
-enter the new key's date there too, or the old date is dropped.
+Anyone with a personal Nova Post account can create a key: Nova Post issues
+keys to private persons, and you do not need a business contract. (A contract
+only matters when a company uses the API; it then names the person whose key is
+used.)
+
+API keys are temporary: by default a key is valid for one year. (The Ukrainian
+cabinet also shows the mobile app's own key, which has no expiry date.) A key
+can be extended:
+
+- **Automatically:** Nova Post [extends a
+  key](https://api-portal.novapost.com/changelog-1/2026/november-2) that is in
+  active use by itself (announced for its international API), so check the
+  date again before you replace one.
+- **By hand:** in the Ukrainian cabinet, click the clock icon next to the key
+  under [Settings →
+  Security](https://new.novaposhta.ua/dashboard/settings/developers). This
+  works [only before the key expires](https://developers.novaposhta.ua/faq);
+  an expired key has to be replaced.
+
+Nova Post's key list on my.novapost.com shows each key's validity period, and
+Nova Post can e-mail reminders to the notification address you gave when
+creating the key. No Nova Post answer tells the integration the date, so the
+key form has an optional **API key expires on** field: enter the date from
+Nova Post's key list to get a sensor for it (you can change or clear it later
+under **Configure**). When the key has expired, Home Assistant asks for a new
+one; enter the new key's date there too, or the old date is dropped.
 
 **Tracking codes:**
 
@@ -191,9 +207,11 @@ integration has.
   checked empty so far, and the filter that splits the account's waybills
   into incoming and outgoing is not documented by Nova Post. If Nova Post
   stops accepting that filter, the list is skipped and one warning in the log
-  says so. If a listed parcel comes without its status field, a one-time
-  warning in the log gives the field names (never the values) and asks you to
-  report it.
+  says so. The first parcel seen in each list logs a one-time warning with its
+  field names (never the values): please report whether that parcel looks
+  right. A waybill that is only `Issued`, without any tracking status, is
+  `unknown`, because Nova Post's docs give that word two meanings.
+- **Deleted waybills** are left out.
 - **A Ukrainian key that stops opening the Ukrainian API.** With **Ukraine**,
   the parcels already found by phone are kept (a warning in the log says
   so for each list), but only until Home Assistant restarts or the entry is reloaded. The

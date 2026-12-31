@@ -59,6 +59,7 @@ from .client import (
     NovaPostUkraineKeyRefusedError,
 )
 from .parcels import (
+    DELETED_CODE,
     INCOMING,
     LIST_SOURCES,
     OUTGOING,
@@ -68,6 +69,7 @@ from .parcels import (
     check_source_rows,
     check_tracking_item,
     created_within,
+    list_code,
     merge_listings,
     normalize_parcel,
     resolve_directions,
@@ -484,7 +486,13 @@ class NovaPostAccountCoordinator(NovaPostCoordinator):
         listings = merge_listings(
             {name: update.rows or {} for name, update in updates.items()}
         )
-        directions = resolve_directions(listings)
+        # A deleted waybill is no parcel. Left out only here: it can still name
+        # the waybill that replaced it, which takes its direction.
+        directions = {
+            number: direction
+            for number, direction in resolve_directions(listings).items()
+            if list_code(listings[number]) != DELETED_CODE
+        }
         updates[TRACKING], fetched, untracked = await self._async_enrich(directions)
         details = updates[TRACKING].rows or {}
 
