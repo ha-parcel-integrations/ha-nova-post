@@ -238,6 +238,40 @@ async def test_deleted_and_old_shipments_are_left_out(hass):
     assert coordinator.known_codes == frozenset()
 
 
+async def test_a_waybill_deleted_by_status_is_left_out(hass):
+    """The by-phone lists have no ``deletedAt``: code 2 says it."""
+    unscanned = shipment(OUT_B, status="Deleted", onlineTracking=[])
+    session = account_session(
+        incoming=[row(IN_A), row(IN_B)],
+        outgoing=[row(OUT_A, "2")],
+        shipments_out=[unscanned],
+    )
+    coordinator = _coordinator(hass, session)
+    await _poll(coordinator)
+    assert sorted(_barcodes(coordinator.data)) == [IN_A, IN_B]
+    assert coordinator.outgoing == []
+
+    events = _events(hass, *ALL_EVENTS)
+    session.set(INCOMING, ukraine_page([row(IN_A), row(IN_B, "2")]))
+    await _poll(coordinator)
+    await hass.async_block_till_done()
+    assert _barcodes(coordinator.data) == [IN_A]
+    assert events == []
+
+
+async def test_a_deleted_waybill_still_gives_its_successor_a_direction(hass):
+    session = account_session(
+        outgoing=[
+            row(OUT_A, "2", LinkedEWs=[{"Number": OUT_B}]),
+            row(OUT_B, OwnerDocumentType="Redirecting"),
+        ]
+    )
+    coordinator = _coordinator(hass, session)
+    await _poll(coordinator)
+    assert coordinator.data == []
+    assert _barcodes(coordinator.outgoing) == [OUT_B]
+
+
 async def test_history_follows_the_option(hass):
     details = item(IN_A, history=[hop("5", "2026-12-29T08:00:00Z")])
     session = account_session(incoming=[row(IN_A)], tracking={IN_A: details})

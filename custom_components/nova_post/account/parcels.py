@@ -13,7 +13,7 @@ Four lists describe an account's parcels:
 
 Details for a number come from the international ``/shipments/tracking``
 route, whose item shape was seen live. No list row has been seen for a real
-parcel yet: a row without its status field warns once (key names only).
+parcel yet: each list's first one warns once (key names only).
 
 The waybill-chain rules in :func:`resolve_directions` — which waybill a
 redirect or a return supersedes, and which way the new one travels — and the
@@ -57,17 +57,22 @@ LIST_SOURCES = (INCOMING, OUTGOING, SHIPMENTS_IN, SHIPMENTS_OUT)
 
 # A waybill that no longer exists: 2 deleted, 3 not found. It supersedes
 # nothing, so a cancelled redirect leaves the waybill it was meant to continue.
-GONE_CODES = frozenset({"2", "3"})
+DELETED_CODE = "2"
+GONE_CODES = frozenset({DELETED_CODE, "3"})
 # The service a successor waybill was made for that sends the parcel back.
 _RETURN_OWNER_TYPE = "CargoReturn"
 # A ``/shipments`` item has no tracking code until it is first scanned; its
 # documented document status then stands in, as the code that means the same.
+# ``Issued`` is left out on purpose: the docs call it both "ready for shipping"
+# and received (9/10/11/106), so it warns like a value nobody documented.
+_DOCUMENT_RETURNED = "Returned"  # back at the sender
 _DOCUMENT_STATUS_CODES = {
     "Draft": "1",
     "ReadyToShip": "1",
-    "Deleted": "2",
+    "Deleted": DELETED_CODE,
     "Accepted": "4",
-    "Issued": "9",
+    _DOCUMENT_RETURNED: "102",
+    "Utilized": "105",
 }
 # The by-phone lists name a private person this way instead of a name.
 _PRIVATE_PERSON = frozenset({"приватна особа", "частное лицо"})
@@ -195,7 +200,9 @@ def _key_names(keys: Iterable[Any]) -> str:
 
 
 # One-shot warnings, reset by the tests.
+_first_rows_logged: set[str] = set()
 _missing_status_logged: set[str] = set()
+_document_statuses_logged: set[str] = set()
 _chain_logged = False
 _unknown_delivery_types_logged: set[str] = set()
 _tracking_drift_logged = False
@@ -215,6 +222,24 @@ def _warn_tracking_drift(fields: list[str]) -> None:
         "pasting this line: %s",
         ", ".join(fields),
         NEW_ISSUE_URL,
+    )
+
+
+def _warn_unmapped_document_status(value: str) -> None:
+    """Log once per value a document status that has no confirmed meaning.
+
+    Only a short identifier is printed; anything else could be free text.
+    """
+    shown = value if safe_enum(value) else "<not an identifier>"
+    if shown in _document_statuses_logged:
+        return
+    _document_statuses_logged.add(shown)
+    _LOGGER.warning(
+        "Unrecognised Nova Post document status — help us map it. Open an issue, "
+        "say what really happened to the parcel and paste this line: %s\n"
+        "  document_status=%s → reported as 'unknown'",
+        NEW_ISSUE_URL,
+        shown,
     )
 
 
@@ -587,12 +612,16 @@ def resolve_directions(listings: dict[str, Listing]) -> dict[str, str]:
 
 @dataclass
 class _Status:
-    """One source's word on the current status: code, text and when."""
+    """One source's word on the current status: code, text and when.
+
+    ``document`` is set when that source is a shipment's document status.
+    """
 
     code: str | None
     text: str | None
     at: datetime | None
     date: datetime | date | None
+    document: str | None = None
 
 
 def _text(value: Any) -> str | None:
@@ -649,13 +678,17 @@ def _list_status(listing: Listing) -> _Status | None:
     row = _status_row(listing)
     if row is not None and (status := _row_status(row)) is not None:
         return status
-    code = _shipment_code(listing.shipment)
-    if code is None:
-        return None
+    tracking = _online_tracking(listing.shipment)
     # The time's zone is undocumented, so it dates a delivery when nothing
     # better does but never makes this list win over the tracking details.
-    when = parse_utc(_online_tracking(listing.shipment).get("trackingUpdateDate"))
-    return _Status(code, _text((listing.shipment or {}).get("status")), None, when)
+    when = parse_utc(tracking.get("trackingUpdateDate"))
+    if (code := _code(tracking.get("trackingStatusCode"))) is not None:
+        # The item's text is its document status, which can lag behind the code.
+        return _Status(code, None, None, when)
+    document = _text((listing.shipment or {}).get("status"))
+    if document is None:
+        return None
+    return _Status(_DOCUMENT_STATUS_CODES.get(document), document, None, when, document)
 
 
 def _current_status(listing: Listing, details: dict | None) -> _Status | None:
@@ -910,15 +943,37 @@ def public_raw(listing: Listing, details: dict | None) -> dict[str, Any]:
     return raw
 
 
-def check_source_rows(source: str, rows: Iterable[Any]) -> None:
-    """Warn once per list when a row lacks the status field: key names only."""
-    if source in _missing_status_logged:
+def _warn_first_row(source: str, row: dict) -> None:
+    """Log once per list the key names of its first real parcel."""
+    if source in _first_rows_logged:
         return
+    _first_rows_logged.add(source)
+    tracking = row.get("onlineTracking")
+    _LOGGER.warning(
+        "First parcel seen in Nova Post's %s list, whose fields have not been "
+        "confirmed with a real parcel yet. Please check that the parcel looks "
+        "right in Home Assistant, open an issue saying whether it does and paste "
+        "this line (field names only): %s\n  list=%s keys=%s onlineTracking=%s",
+        source,
+        NEW_ISSUE_URL,
+        source,
+        _key_names(list(row)),
+        _key_names(list(tracking)) if isinstance(tracking, dict) else "none",
+    )
+
+
+def check_source_rows(source: str, rows: Iterable[Any]) -> None:
+    """Warn once per list about its first row and one lacking the status field."""
     field_name = (
         "TrackingStatusCode" if source in (INCOMING, OUTGOING) else "onlineTracking"
     )
     for row in rows:
-        if isinstance(row, dict) and field_name not in row:
+        if not isinstance(row, dict):
+            continue
+        _warn_first_row(source, row)
+        if source in _missing_status_logged:
+            return
+        if field_name not in row:
             _missing_status_logged.add(source)
             _LOGGER.warning(
                 "Nova Post's %s list has a parcel without the status field this "
@@ -961,10 +1016,13 @@ def normalize_parcel(
     current = _current_status(listing, details)
     hops = _hops(details)
     code = current.code if current else None
+    document = current.document if current else None
+    if document and code is None:
+        _warn_unmapped_document_status(document)
     status = map_parcel_status(code)
     if status is ParcelStatus.UNKNOWN:
         status = _status_from_history(hops) or ParcelStatus.UNKNOWN
-    delivered = status is ParcelStatus.DELIVERED
+    delivered = status is ParcelStatus.DELIVERED or document == _DOCUMENT_RETURNED
     if is_carrier_return(listing) and status in _RETURN_STAGES:
         # A return waybill carries the parcel back to its sender: it is
         # returning all the way, and its receipt is the parcel back at the

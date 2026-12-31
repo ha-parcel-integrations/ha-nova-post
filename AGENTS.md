@@ -210,7 +210,11 @@ in the private research notes, not here.
   a redirect keeps the waybill, and a return is a new shipment made after
   delivery, whose direction its own list gives.
 - **A new international waybill has no tracking code** until its first scan;
-  its document status (`ReadyToShip`, `Issued`, …) stands in.
+  its document status (`ReadyToShip`, `Returned`, …) stands in. `Issued` is
+  `unknown` with a warning, like an undocumented value: the docs give it two
+  meanings. `raw_status` always comes from the source that gave the status.
+- **Deleted waybills** are left out: `deletedAt`, or code 2 (`Deleted`) in a
+  list. That happens after `resolve_directions`, which still needs them.
 - **The tracking link** is `novaposhta.ua` for `ukraine`, else
   `novapost.com/en-pl`. A locale Nova Post has no site for
   is a 404, so the link does not follow Home Assistant's.
@@ -251,9 +255,9 @@ in the private research notes, not here.
   while it is loaded. `update_contents` keys an account's text by the number as
   Nova Post lists it.
 - **Unconfirmed.** Both test accounts are empty, so no list row was ever seen.
-  A row without its status field warns once; one that has it does not, a
-  deliberate divergence from the suite's "confirm this shape" prompt, which
-  would greet every user with a parcel. Also one-shot warnings: the units of
+  Each list's first row warns once with its key names; remove that
+  (`_warn_first_row`) once a report confirms the shape. Also one-shot warnings:
+  a row without its status field, an unmapped document status, the units of
   weight and size (read as kg/cm), delivery types other than the one seen,
   unknown tracking keys, the inferred `delivered_at`. `CAPABILITIES_BY_VARIANT`
   in `const.py` says what is confirmed per entry type.
