@@ -13,7 +13,7 @@
 
 A custom Home Assistant integration that tracks your [Nova Post](https://novapost.com) parcels — an international parcel-locker and courier network across Europe, known as Nova Poshta in Ukraine, with delivery to the US and beyond. Two ways to set it up, usable side by side:
 
-- **Account** — paste an API key of your Nova Post account and the parcels sent to and from it appear by themselves.
+- **Account** — paste an API key of your Nova Post account and the parcels sent to and from it appear by themselves. This is new and [not yet confirmed with a real parcel](#limits-of-the-account-mode).
 - **Tracking codes** — no account and no API key: you enter the tracking number yourself, just like on the Nova Post website.
 
 An unrecognised status still reports `unknown` rather than a wrong one, logging a one-shot warning with a ready-made issue link — if you see one, [please report it](https://github.com/ha-parcel-integrations/ha-nova-post/issues/new?template=unrecognised_status.yml).
@@ -43,7 +43,7 @@ An unrecognised status still reports `unknown` rather than a wrong one, logging 
 
 ## Features
 
-- Account mode: the parcels sent to and from your Nova Post account appear on their own, incoming and outgoing apart, with one API key
+- Account mode: the parcels sent to and from your Nova Post account appear on their own, incoming and outgoing apart, with one API key (not yet confirmed with a real parcel)
 - Tracking codes: track any number of Nova Post parcels by their tracking number — no account needed, and it takes the Ukrainian domestic TTN, a short reference code and a cross-border alias alike
 - Per-parcel sensor with the canonical status (`registered` / `in_transit` / `at_pickup_point` / `delivered` / …) and the carrier's own status text
 - Weight, dimensions, a delivery-window estimate, the pickup-point/branch name and a direct link to the parcel's tracking page, when the carrier provides them
